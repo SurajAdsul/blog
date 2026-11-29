@@ -1,5 +1,22 @@
 export const projects = [
   {
+    title: "HemLock",
+    description:
+      "Meeting recorder for Mac. It notices when a call starts and asks before it records, with no bot in the call. You get a live transcript, a summary, speakers named by their voices and your own notes, and recordings stay on your Mac.",
+    link: "https://hemlockapps.com/apps/hemlock/",
+    tech: [
+      "ElectronJS",
+      "React",
+      "TypeScript",
+      "Effect",
+      "Swift",
+      "Cloudflare Workers",
+      "Supabase",
+      "Paddle",
+    ],
+    status: "Live",
+  },
+  {
     title: "CuePilot",
     description:
       "Free macOS menu bar app. Select text in any app, press ⇧⌘A, and get it rewritten in place by the AI provider you pick. Fixes grammar, improves writing, summarizes, and drafts Slack and email replies in the conversation's language.",
@@ -13,6 +30,45 @@ export const projects = [
       "Swift",
       "Supabase",
     ],
+    status: "Live",
+  },
+  {
+    title: "Agent Factory",
+    description:
+      "Hand it a ticket, get a pull request. It runs coding agents like Claude Code and Codex on a branch of their own through built-in or custom workflows, then runs your checks, reviews the diff and opens the PR for you to approve and merge.",
+    link: "https://agentfactory.live",
+    tech: [
+      "TypeScript",
+      "Effect",
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Drizzle ORM",
+      "Claude Code",
+      "Codex",
+    ],
+    status: "Live",
+  },
+  {
+    title: "MCP Server Salesforce",
+    description: "Salesforce integration for MCP Server",
+    link: "https://github.com/tsmztech/mcp-server-salesforce",
+    tech: ["Salesforce", "Salesforce CLI", "Salesforce DX"],
+    status: "Live",
+  },
+  {
+    title: "JS Playground",
+    description:
+      "A simple desktop application that allows you to write and run JavaScript code.",
+    link: "https://github.com/SurajAdsul/js-playground/releases/tag/v0.0.1",
+    tech: ["ElectronJS", "React", "TypeScript", "CSS"],
+    status: "Live",
+  },
+  {
+    title: "AI Harvest Timesheet",
+    description: "Convert Git commits into Harvest time entries.",
+    link: "https://github.com/Tech9Apps/ai-harvest-timesheet",
+    tech: ["ElectronJS", "React", "TypeScript", "Tailwind CSS"],
     status: "Live",
   },
   {
@@ -30,27 +86,12 @@ export const projects = [
     status: "Coming Soon",
   },
   {
-    title: "MCP Server Salesforce",
-    description: "Salesforce integration for MCP Server",
-    link: "https://github.com/tsmztech/mcp-server-salesforce",
-    tech: ["Salesforce", "Salesforce CLI", "Salesforce DX"],
-    status: "Live",
-  },
-  {
     title: "Friday Skills",
     description:
       "A collection of AI coding agent skills. Includes inline-review — review git diffs in the browser with per-line annotations that flow back to your agent as structured prompts.",
     link: "https://github.com/SurajAdsul/friday-skills",
     tech: ["JavaScript", "Node.js", "HTML", "CSS", "Prism.js"],
     status: "Live",
-  },
-  {
-    title: "Meeting Recorder",
-    description:
-      "macOS app that captures every meeting and turns them into structured notes.",
-    tech: ["macOS", "AI"],
-    status: "Live",
-    private: true,
   },
   {
     title: "Invisible",
@@ -93,34 +134,12 @@ export const projects = [
     private: true,
   },
   {
-    title: "JS Playground",
-    description:
-      "A simple desktop application that allows you to write and run JavaScript code.",
-    link: "https://github.com/SurajAdsul/js-playground/releases/tag/v0.0.1",
-    tech: ["ElectronJS", "React", "TypeScript", "CSS"],
-    status: "Live",
-  },
-  {
-    title: "AI Harvest Timesheet",
-    description: "Convert Git commits into Harvest time entries.",
-    link: "https://github.com/Tech9Apps/ai-harvest-timesheet",
-    tech: ["ElectronJS", "React", "TypeScript", "Tailwind CSS"],
-    status: "Live",
-  },
-  {
     title: "Tradingview Indicators",
     description:
       "A collection of tradingview indicators for technical analysis",
     link: "https://www.tradingview.com/script/Y3DJP3Co-CandleTrend",
     tech: ["Python", "Tradingview Pine Script"],
     status: "Live",
-  },
-  {
-    title: "Smart Assistant",
-    description:
-      "A simple AI assistant that can help you perform different tasks using local Ollama models",
-    link: "https://github.com/SurajAdsul/smart-assistant",
-    tech: ["javascript", "Ollama"],
   },
   {
     title: "Ultralight",
