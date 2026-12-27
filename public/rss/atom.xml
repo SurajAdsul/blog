@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://surajadsul.me</id>
     <title>Suraj Adsul's Blog</title>
-    <updated>2026-12-27T18:46:31.596Z</updated>
+    <updated>2026-12-27T18:52:32.136Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Suraj Adsul</name>
@@ -280,6 +280,359 @@ I have written about that last point separately, because I once [built an app th
 It helps if you commit in small steps and write honest messages. If your whole day is one commit called "changes", the script has nothing to say, and the AI will fill the gap.
 
 In that case, fix the commits first. The worklog comes almost free after that.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Every paid plan would have lost money]]></title>
+        <id>https://surajadsul.me/blog/every-paid-plan-would-have-lost-money</id>
+        <link href="https://surajadsul.me/blog/every-paid-plan-would-have-lost-money"/>
+        <updated>2026-12-25T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[I worked out what my app cost to run before I set its prices. Every plan I had in mind lost money, even for people who used half of it.]]></summary>
+        <content type="html"><![CDATA[
+My app worked. The next job was the pricing page, so I looked at what similar products charge and wrote down a few plans.
+
+Before publishing them, I calculated what one hour of use cost me. Every paid plan lost money, even for a customer who used only half of it.
+
+I am keeping my real numbers private. The numbers in the examples below are made up, but the mistakes are mine.
+
+## One line was almost the whole bill
+
+I listed every paid service the app called and measured each one. One usage-based service was about 99% of the cost.
+
+It was not the language model. Each AI call cost less than a cent. If I had started by optimizing prompts, I would have saved almost nothing.
+
+Measure before you guess. Make one real request of each kind, read what it cost, and multiply by what a normal customer does in a month.
+
+## The price page was not my price
+
+The service's headline price looked fine. My cost was several times higher, for reasons that were all in my own design.
+
+- The same data went through the paid service more than once.
+- The way I sent it was billed as two units, not one.
+- I had turned on options that moved me to a higher rate.
+
+Each choice had a good technical reason. Nobody had multiplied them together.
+
+```mermaid
+flowchart TD
+  accTitle: How small choices multiplied the cost
+  price[Price on the page] -->|billed as two units| units[Twice the price]
+  units -->|sent more than once| passes[Four times the price]
+  passes -->|extra options| real[What I paid]
+  class real accent
+```
+
+Check the billing unit first. "Per minute" or "per request" can hide a second number, such as channels, retries, or a minimum charge.
+
+## Test the plan at half use and at full use
+
+Here is the calculation with made-up numbers. A plan costs $20 a month and includes 40 hours.
+
+| | Cost per hour | At half use (20 hours) | At full use (40 hours) |
+|---|---|---|---|
+| First design | $1.20 | $24 cost, **$4 loss** | $48 cost, **$28 loss** |
+| After the redesign | $0.25 | $5 cost, **$15 left** | $10 cost, **$10 left** |
+
+Payment fees and tax come out of what is left.
+
+It is common to count on light users to pay for heavy users. That fails when a customer at half use already costs more than they pay. With the first design, more customers would have meant a bigger loss.
+
+## Fix the design before the price
+
+I could have doubled the price or halved the allowance. Both would have made the plan worse than the competition. So I went back to the design and asked which work the customer would miss.
+
+I had been paying for a second pass over the same data to get a slightly better result. I removed it. I compared providers on my own data, not on their published benchmarks, and switched. I stopped sending things in the form that was billed twice.
+
+The cost per hour fell by more than 80%. The plans now worked, with no change to the prices I wanted to charge.
+
+```mermaid
+flowchart TD
+  accTitle: The order in which to set a price
+  measure[Measure one hour of real use] --> plan[Test the plan at half and full use]
+  plan -->|makes money| publish[Publish the price]
+  plan -->|loses money| design[Remove or replace paid work]
+  design -->|measure again| measure
+  class measure,design accent
+```
+
+## A limit is only useful if you multiply it
+
+I also had daily limits to stop abuse, and they looked careful. Then I multiplied one by 30. A single account could stay inside the daily limit all month and cost more than its plan earned.
+
+I replaced the daily counts with a monthly budget measured in money. A count treats a tiny request and a huge one as equal. Your bill does not.
+
+## One-time prices need one-time costs
+
+Later I changed the model again. A single payment can't cover a cost that arrives every month for years. So the one-time price covers the parts that cost me nothing after the sale, and anything that costs me money each month is sold by use.
+
+It is an easy test to apply. For each feature, ask what it costs you in month 24 from a customer who paid once in month 1.
+
+## Do this before your pricing page
+
+1. List every paid service your product calls.
+2. Run one real hour of use, and read the cost from the provider's bill.
+3. Multiply it by half of each plan's allowance, then by all of it.
+4. Multiply every limit by a month.
+5. If a plan loses money, change the design first and the price second.
+
+I did this before I charged anyone. Fixing the design then meant changing code. Later, it would have meant changing a price that customers had already agreed to.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[macOS can't tell you if someone is muted in a call]]></title>
+        <id>https://surajadsul.me/blog/how-to-tell-if-someone-is-muted-in-a-call</id>
+        <link href="https://surajadsul.me/blog/how-to-tell-if-someone-is-muted-in-a-call"/>
+        <updated>2026-12-21T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[The mute button in a call app is private to that app. The way around it is to read the button itself, and the details are where it gets interesting.]]></summary>
+        <content type="html"><![CDATA[
+You mute yourself in a video call. The other people can't hear you. Does any other app on your Mac know?
+
+No. I looked for a macOS API that answers this, and I did not find one.
+
+## Mute is not a microphone setting
+
+When you press mute in a call app, the microphone usually stays on. The app keeps receiving your voice and stops sending it. That is how some apps can tell you "you are muted" when you start to talk.
+
+So macOS sees a microphone in use, before and after. If a second app is using the microphone, it hears you all the time. The fact that you are muted exists in one place: inside the call app.
+
+## Read the button
+
+It also exists on your screen. The mute button has a label, and macOS has an official way to read labels in other apps. It is the Accessibility API, which screen readers use. The user has to allow it for each app in System Settings.
+
+I didn't invent this. At least one other Mac app does the same, and learning that was my reason to try it.
+
+The label tells you what the button will do, not what is true now. If it says "Unmute", you are muted.
+
+```mermaid
+flowchart TD
+  accTitle: Reading the mute state from the button
+  button[Mute button in the call app] -->|label| read[Read it twice a second]
+  read -->|says Unmute| muted[You are muted]
+  read -->|says Mute| live[You can be heard]
+  read -->|not found| wait[Keep the last answer for a short time]
+  wait -->|still not found| live
+  class read,wait accent
+```
+
+The idea takes a minute to explain. These are the parts that took longer.
+
+## The window is not always the best place
+
+I started with a tool that only read the label and printed it. I left it running in real calls before I built anything on it.
+
+In one call app, the button in the window disappeared from view twice during a call, and I missed one change. The same app also has a mute item in its menu bar, and that one was right for the whole call. The menu became the main source, and the window became the second choice.
+
+I would not have guessed that. A test page I made myself could not have shown it either.
+
+## Some apps have nothing to read until you ask
+
+Apps built with web technology often don't prepare their accessibility information, because it costs memory and time. You ask for it by setting an attribute on the app. Electron apps use `AXManualAccessibility`, and Chromium browsers respond to `AXEnhancedUserInterface`.
+
+You are changing another app's behaviour when you do that. Put it back when you have finished.
+
+## Labels are translated
+
+"Unmute" is only "Unmute" in English. You need the label for each language you support, and the call app can change its wording in any update. When a label is unknown, the honest answer is "I don't know", and you should not guess from it.
+
+## Decide what happens when you don't know
+
+This was the real design question. Buttons move, windows close, and at some point the reading will fail in the middle of a call. Then there are two ways to be wrong.
+
+- You treat someone as muted when they are speaking, and their words are lost.
+- You treat someone as live when they are muted, and you use sound they thought was private.
+
+Neither is harmless. I hold the last known answer for ten seconds, and after that I treat the person as live, as if the feature did not exist. I chose that because lost words can't be recovered. The app also shows when it thinks you are muted, so a wrong answer is visible.
+
+Your product may need the opposite choice. Make it on purpose, and write down why.
+
+## What I would keep from this
+
+Build the part that only reads before the part that acts. Mine printed one line for each change, and I compared it with what I had really pressed. It took two real calls to find problems that no amount of reading documentation would have shown.
+
+I have checked this in two call apps in real calls. For the others, I have only the theory, so I don't count them as done.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I force-quit my app and the AI kept working]]></title>
+        <id>https://surajadsul.me/blog/i-force-quit-my-app-and-the-ai-kept-working</id>
+        <link href="https://surajadsul.me/blog/i-force-quit-my-app-and-the-ai-kept-working"/>
+        <updated>2026-12-23T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[An AI agent running as a child process does not stop when its parent is killed. In my test it made 14 more requests in 14 seconds. A pipe and one line of shell fix it.]]></summary>
+        <content type="html"><![CDATA[
+If your app starts an AI agent as a separate process, try this: give the agent a long task, then force-quit your app. Look at your process list.
+
+Mine was still working.
+
+## Why it matters more for agents
+
+An orphaned process is an old problem, and usually a small one. It wastes some memory until someone notices.
+
+An agent is different because it works in a loop. It asks the model what to do, runs a tool, and asks again. Nobody has to be watching. Each turn uses the customer's plan or their money.
+
+I measured it with a fake model that always asked for one more tool call, so the agent never had a reason to stop. After I killed the app, the agent made 14 more requests in 14 seconds, and it showed no sign of ending.
+
+## The clean-up code never runs
+
+I did have clean-up code. When the app quits, it stops the agent.
+
+A normal quit runs that code. A force quit does not, and neither does a crash. On macOS and Linux, a force quit sends `SIGKILL`, which ends the process at once. No handler runs, including `process.on('exit')` in Node.
+
+I also expected the agent to notice that its input had closed. It didn't. It was in the middle of a turn, and it only reads its input between turns.
+
+```mermaid
+flowchart TD
+  accTitle: What stops the agent in each kind of quit
+  quit[Normal quit] -->|clean-up code runs| stopped[Agent stops]
+  kill[Force quit or crash] -->|no code runs| running[Agent keeps going]
+  running -->|next request| running
+  class kill,running accent
+```
+
+So the app can't be responsible for this case, because the app no longer exists. Something else has to notice.
+
+## Let the operating system tell you
+
+When a process ends, the operating system closes everything it had open. This happens for a normal quit, a crash, and `SIGKILL`. That includes pipes.
+
+So I start a tiny shell process beside each agent. It holds one end of a pipe, my app holds the other, and the shell waits. Here is a short version of the idea:
+
+```js
+import { spawn } from 'node:child_process';
+
+const script = 'read -r _ || { kill -TERM "$1"; sleep 2; kill -KILL "$1"; }';
+
+export function endWithParent(child) {
+  const watcher = spawn('/bin/sh', ['-c', script, 'sh', String(child.pid)], {
+    detached: true,
+    stdio: ['pipe', 'ignore', 'ignore'],
+  });
+  watcher.on('error', () => {});
+  watcher.stdin.on('error', () => {});
+  watcher.unref();
+  child.once('exit', () => watcher.stdin.end('done\n'));
+}
+```
+
+`read` waits for a line. There are two ways it can end.
+
+- **The agent finishes first.** The app writes `done`, `read` succeeds, and the shell exits without stopping anything.
+- **The app disappears.** The pipe closes with no line in it, `read` fails, and the shell stops the agent. It asks politely first, and two seconds later it forces the agent to stop.
+
+The `done` line matters. The operating system can reuse a process number, so a watcher that outlived its agent might later stop some other program.
+
+`detached` matters too. Without it, a signal sent to the app's process group would also end the watcher.
+
+I ran the same test again. After the kill, the agent made 0 requests, and no process was left.
+
+## Two more things to check
+
+**Children of the agent.** An agent starts processes of its own, such as a shell command or a test run. If your agent leads its own process group, send the signal to the group and not only to the agent.
+
+**Work that never ends by itself.** A watcher covers an app that has gone. It does nothing for an agent that loops while the app is still open. Give each background run a time limit as well.
+
+## Test it with a real kill
+
+Your tests probably cover a normal quit. Add one that uses `kill -9` on the parent, waits a few seconds, and counts what is still running. It takes a few minutes to write, and it is the only version of the test that would have shown me this.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[I replaced vector search with plain files]]></title>
+        <id>https://surajadsul.me/blog/i-replaced-vector-search-with-plain-files</id>
+        <link href="https://surajadsul.me/blog/i-replaced-vector-search-with-plain-files"/>
+        <updated>2026-12-26T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[I gave an AI agent a folder of Markdown files and three basic tools, then compared it with my embeddings search. The files held up, with some limits you should know about.]]></summary>
+        <content type="html"><![CDATA[
+I had a working vector search. An AI model used it to answer questions about a private collection of my own text. Then I tried something much simpler: put the text in a folder of Markdown files and let an agent search it like a developer searches code.
+
+The simple version did well enough that I deleted the embeddings.
+
+## The two designs
+
+The first design is the common one. You split the text into pieces, turn each piece into a list of numbers called an embedding, and store them. A question becomes an embedding too, and the closest pieces go to the model.
+
+The second design has no index. The agent gets a folder and three tools: read a file, search for text, and find files by name. It decides what to search for, reads what it finds, and searches again when that is not enough.
+
+```mermaid
+flowchart TD
+  accTitle: Vector search compared with an agent searching files
+  question[Question] -->|embed| index[Vector index]
+  index -->|closest pieces| once[Model answers once]
+  question -->|as written| agent[Agent]
+  agent -->|search| files[Markdown files]
+  files -->|matching lines| agent
+  agent --> answer[Answer with its sources]
+  class agent,files accent
+```
+
+The difference is the loop. Vector search gets one chance to fetch the right text. An agent can see that a search failed and try another word.
+
+## The test
+
+The collection had 31 long records, about 83,000 words of informal text. Much of it mixes Hindi and English in one sentence, sometimes in two scripts. Ordinary keyword search struggles with that. The full-text tokenizer I had used, SQLite's `unicode61`, even split Hindi words in the wrong places.
+
+I used two sets of questions.
+
+- **40 generated questions.** A stronger model read the collection and wrote questions with expected answers. A separate run graded the results.
+- **10 real questions.** I had already asked these in the old system. A judge model saw the old and new answers side by side, without knowing which was which.
+
+## The results
+
+On the generated questions, the agent was right on 33 of 40, partly right on 6, and wrong on 1. It found the right record for 39.
+
+| Type of question | Correct | Partly correct | Wrong |
+|---|---|---|---|
+| Direct lookup (8) | 7 | 1 | 0 |
+| Reworded, sharing no words with the text (8) | 5 | 2 | 1 |
+| Mixed Hindi and English (6) | 6 | 0 | 0 |
+| Needs several records (6) | 3 | 3 | 0 |
+| Relative dates, such as "last week" (6) | 6 | 0 | 0 |
+| Decisions and notes (6) | 6 | 0 | 0 |
+
+On my 10 real questions, the judge preferred the file search 7 times and the old search 3 times. For plain correctness they tied: each had 6 right, 2 partly right, and 2 wrong. Both of the new system's wrong answers used records written after the date of the question, which my test allowed by mistake.
+
+So I can't claim that files beat vectors. I can say that on my data, a folder with no index did at least as well as an index I had to build, store, and keep up to date.
+
+## Where files are worse
+
+**Rewording.** If your question shares no word with the text, a text search finds nothing. The agent guesses synonyms, and sometimes it runs out of guesses. That caused the one wrong answer. Embeddings are made for this case. A short summary beside each record helps, because it gives the search more words to match.
+
+**Speed.** The median answer took 9 seconds and the slowest took 31. One lookup in an index is far faster. You need to show progress while the agent works.
+
+**Cost per question.** An answer took about five tool calls and cost about 6 cents at API prices. If you pay for thousands of users, do that calculation first.
+
+**Dates.** One answer ignored the date I had given it and summarized the wrong week. When the period matters, give the agent a list of the files in that period.
+
+## What I got back
+
+I removed the code that split the text, the stored embeddings, the rebuild after each edit, and the API call that made it all work. A record that changes is a file that changes, and the next search sees it.
+
+I can also open the folder and read exactly what the agent reads. When an answer is wrong, I run the same search myself and see why.
+
+## When I would still use vectors
+
+I would choose an index for a large collection, for people who word their questions very differently from the text, or for answers needed in under a second. My test had 1.4 MB of text. I have not tested thousands of records.
+
+If you have a small collection and an agent that can use tools, start with a folder. Write 40 questions with known answers and measure it. You can add an index later if the numbers tell you to.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
@@ -584,6 +937,84 @@ While this automated system is powerful, it works best as a complement to human 
 
 
 
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[My app was deleting 18% of what people said]]></title>
+        <id>https://surajadsul.me/blog/my-app-was-deleting-words-people-said</id>
+        <link href="https://surajadsul.me/blog/my-app-was-deleting-words-people-said"/>
+        <updated>2026-12-24T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Words appeared on screen, then vanished when the line became final. I blamed the speech service. The bug was one reasonable line of my own code.]]></summary>
+        <content type="html"><![CDATA[
+I was watching a live transcript on my screen when I saw a word disappear. It had been there a moment earlier. The line became final, and the word was gone.
+
+It happened again a few lines later.
+
+## The obvious suspect
+
+A streaming speech service sends two kinds of text. An interim result is a guess that keeps changing while you speak. A final result is the text the service will not change again.
+
+Services do revise their guesses, so a vanished word can be normal. That made the speech service the obvious suspect, and it was a convenient one because it wasn't my code.
+
+## Save the messages, then replay them
+
+I needed to know who dropped the words. I streamed one 11-minute recording to the service and saved every message it sent back. Then I ran those saved messages through my own code, as many times as I liked, with no more calls to the service.
+
+That gave me two numbers to compare: the words the service sent as final, and the words my app kept.
+
+| | Words |
+|---|---|
+| Sent as final by the service | 1,235 |
+| Kept by my app | 1,015 |
+| Lost in my app | 220 (17.8%) |
+
+The service had changed its mind about only 22 words. My app had thrown away 220.
+
+## The line that did it
+
+My code had to avoid saving the same words twice. After a reconnect, for example, a service can send text for audio it has already covered. So I kept a marker for each speaker channel that said "everything up to this time is final". When a new final arrived, I dropped each word that was timed before the marker.
+
+That rule assumes that a word in a new final is always timed after the last final. This service breaks that assumption. It ends one final in the middle of a sentence and carries the last few words into the next one. Those words keep their original times, up to about 1.5 seconds before the marker.
+
+```mermaid
+flowchart TD
+  accTitle: How carried words were dropped
+  first[First final ends at 10.0 s] -->|sets the marker| marker[Everything before 10.0 s is done]
+  second[Next final arrives] -->|carries a word from 9.2 s| check[Is the word after the marker?]
+  marker --> check
+  check -->|yes| keep[Saved]
+  check -->|no| drop[Deleted]
+  class check,drop accent
+```
+
+The words were new. My code treated them as old because of the time printed on them.
+
+## The fix
+
+Each final also says which stretch of audio it covers. The next final starts where the last one ended, even when some of its words are timed earlier.
+
+So I changed the question. If a final's stretch starts at or after the marker, it is new, and I keep every word in it. I only compare word by word when the stretch itself reaches back over audio that is already done.
+
+On the same saved messages, the app now keeps 1,235 of 1,235.
+
+## Why no test caught it
+
+I had tests for this code, and they passed. They used made-up messages, and in those messages every word came after the marker. The tests held the same wrong assumption as the code.
+
+The bug arrived on the day I changed to a new speech service. The old rule was correct for the old service. I tested that the new one connected and returned text, and the text looked fine. A transcript that is missing every sixth word still reads like a transcript.
+
+It ran for six days before I noticed. I could fix the code, but not the transcripts from those days.
+
+## What I do now
+
+I save real messages from any service that streams data to me, and I use them as test input. When I change a provider, I count what came in and what I stored. The two numbers should match, or I should be able to explain the difference.
+
+I also changed the order of my suspects. Before I blame a service, I count what it sent me.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
@@ -908,6 +1339,255 @@ Run your 20 inputs after each step. Keep the change if the results improve, and 
         </author>
     </entry>
     <entry>
+        <title type="html"><![CDATA[What I learned running speech recognition inside a Mac app]]></title>
+        <id>https://surajadsul.me/blog/running-speech-recognition-inside-a-mac-app</id>
+        <link href="https://surajadsul.me/blog/running-speech-recognition-inside-a-mac-app"/>
+        <updated>2026-12-20T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[I compared five speech models on one Mac, with English and with mixed Hindi and English. Accuracy was only part of it. Silence, first start, and memory surprised me more.]]></summary>
+        <content type="html"><![CDATA[
+Open speech models are now good enough to run on a laptop. I wanted to know what it takes to put one inside a desktop app, so I tested five of them on an M4 Pro Mac.
+
+Choosing the model turned out to be the simple part.
+
+## The accuracy depends on your language
+
+I used about 30 minutes of speech. Most of it moved between Hindi and English in the same sentence, and some was English only. I had no perfect transcript, so I compared each model with the text from a cloud service. The numbers below show how much each model differed from that text. Words were matched by sound, because the models don't agree on which script to use. These are not error rates, because the cloud text had mistakes too.
+
+| Model | Mixed Hindi and English | English only |
+|---|---|---|
+| Qwen3-ASR 1.7B | 31% | 12% |
+| Qwen3-ASR 0.6B | 35% | 15% |
+| Nemotron 3.5 | 36% | 21% |
+| Whisper turbo | 67% | 14% |
+| Parakeet v3 | 69% | 14% |
+
+If I had tested only English, I would have said that four of these are about equal. In mixed speech, Whisper lost about a third of the words, and Parakeet does not support Hindi at all.
+
+A public benchmark can't tell you this. Test with the way your users really talk.
+
+## Models write words for silence
+
+I gave the models ten clips with no speech in them: digital silence, noise, hum, and keyboard clicks.
+
+Whisper wrote something for every one, often "Thank you." Qwen wrote nothing when it chose the language itself. When I told it the language, it wrote "I'm sorry." Parakeet and Nemotron wrote nothing.
+
+The fix is a separate, tiny model that only answers "is this speech?". I used Silero, which is about 1 MB. It found no speech in any of the ten clips, and it takes a few milliseconds. Run one before every model.
+
+## Most of the delay is waiting
+
+I expected the model to be the slow part. A short piece of speech took between 0.1 and 0.5 seconds to write. The text still appeared about 1.5 seconds after the person stopped.
+
+The rest was my own code waiting to be sure that the person had finished. These models take a piece of audio and not a stream, so you must decide where to cut.
+
+```mermaid
+flowchart TD
+  accTitle: From speech to text on the screen
+  audio[Audio] --> detect[Is this speech?]
+  detect -->|no| ignore[Ignore it]
+  detect -->|yes| cut[Wait for a pause, then cut]
+  cut -->|short piece| model[Speech model]
+  model --> text[Text on the screen]
+  class detect,cut accent
+```
+
+Two changes to the cutting helped more than a faster model would have.
+
+- **A pause always ends a piece.** With my first rules, a lone "Okay" could wait more than 10 seconds for company.
+- **A piece starts just before the first word.** I had been counting the silence before a sentence, which used up the time limit and cut sentences in half.
+
+Together they brought the slowest results down from about 11 seconds to about 2.
+
+## The first start is slow, and it comes back
+
+The first time the engine started, it took 12 to 17 seconds. After that, it took less than a second.
+
+macOS compiles the graphics code for the model once and keeps the result. A new copy of the app can pay that cost again, so expect it after an update. If it happens when the user presses the button, your app looks broken. Start the engine once in the background, after the model is downloaded and after each update.
+
+## Memory tools don't show the model
+
+The usual tool said that one model used 385 MB. The real need was about 1.3 GB.
+
+Model files are mapped from disk and shared with the graphics chip, and the tool does not count that memory as yours. As a rough rule, add the size of the model file to the number you see. Then compare it with an 8 GB Mac that also has a browser and a call open.
+
+## Give it a process of its own
+
+Run the engine in a separate process. I had three reasons.
+
+- **Crashes.** When native code crashes, only that process ends. The app starts a new one and continues.
+- **Stopping.** Most of the models ignored a request to cancel. Ending the process always works.
+- **Memory.** After I unloaded a model, about 100 MB stayed. It went away only when the process ended.
+
+If one piece of audio crashes the engine twice, skip it. Otherwise the app will repeat the crash forever.
+
+## A packaging problem in Electron
+
+It worked in development and failed in the packaged app. Electron puts your code in one archive file, `app.asar`, and macOS can't load a native library from inside it. The packager had placed a copy outside the archive, but the library's loader still used the path inside.
+
+You need to tell the loader where the real file is. Test the packaged and signed app early, because development will never show you this.
+
+## Before you start
+
+I measured all of this on one fast Mac with 48 GB of memory. I have not measured an older or smaller one, and I would not promise anything about them from these numbers.
+
+If I started again, I would do it in this order: real speech from real users, then silence, then the packaged app, then the choice of model.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The setting that nearly doubled my transcription errors]]></title>
+        <id>https://surajadsul.me/blog/the-setting-that-nearly-doubled-our-errors</id>
+        <link href="https://surajadsul.me/blog/the-setting-that-nearly-doubled-our-errors"/>
+        <updated>2026-12-18T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[I changed how long a speech service waits for a pause, to make the screen look tidier. It lost words instead.]]></summary>
+        <content type="html"><![CDATA[
+My live transcript looked messy. The speech service returned many short lines, and one sentence could be split over three of them.
+
+The service had a setting for that. It decides how long a pause must be before a line ends. I raised it to 800 milliseconds, and the lines became longer and tidier.
+
+It also nearly doubled the errors, and I did not notice at first.
+
+## Comparing two setups
+
+Later I compared my settings with a second set that gave better text from the same audio. The two differed in several ways, so I changed one setting at a time until I found the one that mattered.
+
+| Settings | Words wrong |
+|---|---|
+| Mine | 33.7% |
+| Mine, without the 800 ms pause | 18.5% |
+| The second set | 18.5% |
+| The second set, with the 800 ms pause added | 33.7% |
+
+The last row is the useful one. Taking the setting out fixed my version. Putting it into the other version broke that one in the same way, and the text matched mine word for word. The other differences between the two sets changed nothing or made things a little worse.
+
+It was a small test. I was reading a text aloud, and only about 92 words were scored against another tool's transcript. The exact percentages will not hold for your audio. The cause does not depend on them, because I could see it in the text.
+
+## What went wrong
+
+I was reading aloud, so I rarely stopped for 800 milliseconds. The service waited for a pause that never came.
+
+It can't wait forever. After a few seconds it reaches a limit of its own and ends the line wherever it happens to be. That was often in the middle of a sentence, and the word at that point was lost.
+
+```mermaid
+flowchart TD
+  accTitle: How a longer pause setting loses words
+  speech[Someone speaks without stopping] --> pause[Is there a long enough pause?]
+  pause -->|short setting, yes| clean[Line ends between words]
+  pause -->|800 ms, no| limit[Service reaches its own limit]
+  limit --> cut[Line ends mid-sentence]
+  class limit,cut accent
+```
+
+The errors were regular. A cut came every four to five seconds, and the word at the cut was missing or wrong.
+
+With the shorter default, the service found a small pause between words, and the cuts fell there.
+
+## I fixed the wrong layer
+
+My problem was how the text looked. I solved it by changing how the speech was recognized.
+
+Short lines are easy to join after they arrive. If the same person said both, put them together on the screen. That is a few lines of display code, and it can't lose a word.
+
+By the time I found this, my display code already joined lines from the same speaker. The setting had no reason to exist any more. I had never gone back to ask.
+
+## What to take from it
+
+**Treat a default as information.** The people who chose it have probably heard more audio than you have. Changing it is fine, but measure the result that matters, not the one you were looking at.
+
+**Write down why you changed a setting.** I had left a comment that explained the 800, and that let me see at once that the reason had gone.
+
+**Confirm a cause in both directions.** Remove the setting from the bad version, and add it to the good one. If both results move, you have found it. If only one moves, keep looking.
+
+I removed the line. The fix was one deletion.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[The update that would not install]]></title>
+        <id>https://surajadsul.me/blog/the-update-that-would-not-install</id>
+        <link href="https://surajadsul.me/blog/the-update-that-would-not-install"/>
+        <updated>2026-12-22T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[My Mac app downloaded its update, restarted, and came back as the old version. The cause was three licence files that nobody would ever open.]]></summary>
+        <content type="html"><![CDATA[
+My Mac app said an update was ready. I clicked **Restart to update**. The app closed, opened again, and said an update was ready.
+
+It was still the old version. Each restart did the same thing.
+
+## Everything looked right
+
+The new version was signed and notarized by Apple. The update feed was correct, and the file on the server matched the one I had built. If I downloaded the app by hand, it installed and ran.
+
+The only thing that failed was the step between "downloaded" and "installed", and the app said nothing about it.
+
+## Find the log
+
+Electron apps on macOS usually update through Squirrel.Mac. A small separate program called ShipIt replaces the app after it quits. Because your app is closed at that moment, its own log has nothing to say.
+
+ShipIt keeps its own log here:
+
+```bash
+~/Library/Caches/<your bundle id>.ShipIt/ShipIt_stderr.log
+```
+
+The answer was in that file. ShipIt could not remove the quarantine attribute from a file, because the file was read-only.
+
+## Three licence files
+
+macOS marks downloaded files with a quarantine attribute. Before ShipIt installs an update, it removes that mark from every file in the new app. To change a file's attributes, its owner needs permission to write to it.
+
+Three files in my app did not allow that. They were the licence texts of a library I use. The Swift package manager had checked them out as read-only, my build copied them into the app, and the copy kept the permission.
+
+```mermaid
+flowchart TD
+  accTitle: Why the app returned as the old version
+  update[Update downloaded] --> shipit[ShipIt prepares every file]
+  shipit -->|file can be changed| install[New version installed]
+  shipit -->|file is read-only| fail[Installation stops]
+  fail -->|old version opens| again[Update ready, restart]
+  again --> shipit
+  class fail,again accent
+```
+
+ShipIt did the safe thing. It gave up and opened the old version. The old version then found the same update and offered it again.
+
+You can check your own app with one command. It lists each file that its owner can't write to:
+
+```bash
+find MyApp.app -type f ! -perm -u+w
+```
+
+It should print nothing.
+
+## The fix had two parts
+
+The first part was to make those files writable when the build copies them.
+
+The second part matters more. The build now looks at every file in the finished app and refuses to continue if one is read-only. A new library can bring its own read-only files at any time, and I won't remember this in a year.
+
+The next version installed over the old one by itself.
+
+## Why I had not found it earlier
+
+I had tested the new version by opening it. I had not tested the step from the old version to the new one. The first time that step ran was with a version I had already published.
+
+A broken updater is worse than most bugs, because the updater is also how you send the fix. In this case the fix could still arrive. The version people had was fine, and only the downloaded one was broken, so a corrected download was enough. If the installed version's own updater had been broken, each user would have had to download the app again.
+
+Before your first public release, make two versions. Install the first, let it update itself to the second, and check the version number after the restart. A successful download is not a successful update.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
         <title type="html"><![CDATA[The Silent Restructuring of Software Engineering]]></title>
         <id>https://surajadsul.me/blog/the_silent_restructuring_of_software_engineering</id>
         <link href="https://surajadsul.me/blog/the_silent_restructuring_of_software_engineering"/>
@@ -977,6 +1657,81 @@ AI isn't dismantling software engineering; it's distilling it. It's stripping aw
 The next generation of engineers won't be measured by how fast they code. They'll be measured by how clearly they think, how deeply they understand, and how human they can remain inside an automated world.
 
 Machines can build the system. But they still need someone to remind them _why_ it should exist.
+]]></content>
+        <author>
+            <name>Suraj Adsul</name>
+            <email>surajadsul02@gmail.com</email>
+            <uri>https://surajadsul.me/</uri>
+        </author>
+    </entry>
+    <entry>
+        <title type="html"><![CDATA[Two audio filters that only worked together]]></title>
+        <id>https://surajadsul.me/blog/two-audio-filters-that-only-work-together</id>
+        <link href="https://surajadsul.me/blog/two-audio-filters-that-only-work-together"/>
+        <updated>2026-12-19T00:00:00.000Z</updated>
+        <summary type="html"><![CDATA[Noise removal made my transcripts much worse. So did volume levelling. With both on, the harm was gone.]]></summary>
+        <content type="html"><![CDATA[
+A quiet recording from a laptop microphone is hard to transcribe. There are two standard filters for it. One removes background noise, and the other raises quiet speech to a normal level.
+
+I tested each one alone. Both made the transcript much worse. If I had stopped there, I would have thrown both away.
+
+## The numbers
+
+I read a text aloud, recorded it, and sent the same recording to a speech service four times. Only the filters changed.
+
+| Filters | Words wrong |
+|---|---|
+| None | 18.5% |
+| Noise removal only | 47.8% |
+| Volume levelling only | 35.9% |
+| Both | 14.1% |
+
+This was a small test, and you should read it that way. It was one voice, one room, and about 92 scored words, so one word is worth about one point. I compared it with another tool's transcript, not with one checked by a person. The drop from 18.5% to 14.1% is only four words, and I would not call that proven.
+
+The jump to 35.9% and 47.8% is not four words. Each filter alone did real harm. When I repeated the runs, I got the same text.
+
+## Why one filter alone does harm
+
+I can measure what the filters did to the sound. Why the speech service then failed is my best explanation, not something I can see.
+
+Noise removal lowered the background from −54 to −73 decibels. It cleaned the gaps, but the speech was still quiet, and these filters also take away a little of the speech. What was left was quiet and damaged.
+
+Volume levelling raised the loudest speech from −19 to −6 decibels. It can't tell speech from noise, so it raised the noise with it.
+
+With both on, the noise goes first, and then the levelling raises what remains, which is mostly speech.
+
+```mermaid
+flowchart TD
+  accTitle: What each combination leaves
+  raw[Quiet recording] -->|noise removal only| quiet[Clean but very quiet]
+  raw -->|levelling only| loud[Loud speech and loud noise]
+  raw -->|both| both[Clear speech at a normal level]
+  class both accent
+```
+
+## The usual advice would have failed me
+
+The usual advice is to change one thing at a time. It is good advice for finding a cause. It is bad advice for finding the best combination, because it assumes that each change helps or hurts by itself.
+
+Here, one at a time gave me two clear answers, and both were wrong for the question I had. With two switches there are only four combinations. I should always run all four.
+
+With ten switches, you can't run everything. Then I would group the settings that work on the same thing. These two both change loudness, so they belong in one test.
+
+## It also depended on the other settings
+
+I ran the same recording through the service's other mode, which takes a whole file and not a live stream. There, the two filters brought the errors from 28.3% down to 10.9%.
+
+Then I tried something with no audio processing at all. I told the service which two languages to expect. The raw recording went from 28.3% to 8.7%. That setting was one line, and it did better than all my filter work.
+
+In the live mode, the same line changed nothing.
+
+So "do these filters help?" has no single answer. They help with this microphone, in this mode, with these settings.
+
+## What I would do first next time
+
+I would write down a small table of combinations before I change any code, and fill in every cell. I would also record more than one voice. Four words is enough to make you curious, but not enough to make you sure.
+
+And I would look for the one-line setting before I process any audio.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
