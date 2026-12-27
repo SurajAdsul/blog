@@ -2,22 +2,22 @@
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
     <channel>
         <title>Suraj Adsul's Blog</title>
-        <link>https://surajadsul.me</link>
+        <link>https://surajadsul.me/</link>
         <description>Articles about software development, technology, and personal experiences</description>
-        <lastBuildDate>Sun, 27 Dec 2026 18:36:39 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 27 Dec 2026 18:46:31 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <image>
             <title>Suraj Adsul's Blog</title>
             <url>https://surajadsul.me/images/profile.jpg</url>
-            <link>https://surajadsul.me</link>
+            <link>https://surajadsul.me/</link>
         </image>
         <copyright>All rights reserved 2026, Suraj Adsul</copyright>
         <item>
             <title><![CDATA[ChatGPT vs OpenAI API: What’s the Difference?]]></title>
             <link>https://surajadsul.me/blog/chatgpt_vs_openai_api_whats_the_difference</link>
-            <guid>https://surajadsul.me/blog/chatgpt_vs_openai_api_whats_the_difference</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/chatgpt_vs_openai_api_whats_the_difference</guid>
             <pubDate>Sat, 01 Nov 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[One is a finished app and the other is a set of parts. What you pay for, what is remembered, which tools you get, and how to choose.]]></description>
             <content:encoded><![CDATA[
@@ -100,7 +100,7 @@ If you aren't sure, do the task by hand in ChatGPT for a week. If you find yours
         <item>
             <title><![CDATA[Conquering the CSS Nightmare as a Backend Engineer]]></title>
             <link>https://surajadsul.me/blog/conquering_the_css_nightmare_as_a_backend_engineer</link>
-            <guid>https://surajadsul.me/blog/conquering_the_css_nightmare_as_a_backend_engineer</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/conquering_the_css_nightmare_as_a_backend_engineer</guid>
             <pubDate>Sat, 29 May 2021 00:00:00 GMT</pubDate>
             <description><![CDATA[A journey from struggling with CSS to mastering UI development using Tailwind CSS. Learn how a backend engineer overcame the fear of styling and embraced frontend design.]]></description>
             <content:encoded><![CDATA[
@@ -172,7 +172,7 @@ If you're like me—someone who loves great UI but struggled with CSS—I encour
         <item>
             <title><![CDATA[Creating Worklogs Using Cursor AI Editor]]></title>
             <link>https://surajadsul.me/blog/creating_worklogs_using_cursor_ai_editor</link>
-            <guid>https://surajadsul.me/blog/creating_worklogs_using_cursor_ai_editor</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/creating_worklogs_using_cursor_ai_editor</guid>
             <pubDate>Sun, 02 Mar 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[Let Git supply the facts and let the AI write the sentences. A small script, one project rule, and a worklog you can check in a minute.]]></description>
             <content:encoded><![CDATA[
@@ -278,7 +278,7 @@ In that case, fix the commits first. The worklog comes almost free after that.
         <item>
             <title><![CDATA[Integrating Tailwind CSS in a Legacy Project Using the Standalone Executable]]></title>
             <link>https://surajadsul.me/blog/integrating_tailwind_css_in_a_legacy_project_using_the_standalone_executable</link>
-            <guid>https://surajadsul.me/blog/integrating_tailwind_css_in_a_legacy_project_using_the_standalone_executable</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/integrating_tailwind_css_in_a_legacy_project_using_the_standalone_executable</guid>
             <pubDate>Sat, 01 Mar 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[A step-by-step guide on integrating Tailwind CSS into a legacy project using the standalone executable. Learn how to set up the project structure, configure styles, and streamline the build process without relying on npm.]]></description>
             <content:encoded><![CDATA[
@@ -429,7 +429,7 @@ The key to success is maintaining clear boundaries between legacy and modern CSS
         <item>
             <title><![CDATA[Leveraging AI for Smarter GitHub PR Reviews with Cursor]]></title>
             <link>https://surajadsul.me/blog/leveraging_ai_for_smarter_github_pr_reviews_with_cursor</link>
-            <guid>https://surajadsul.me/blog/leveraging_ai_for_smarter_github_pr_reviews_with_cursor</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/leveraging_ai_for_smarter_github_pr_reviews_with_cursor</guid>
             <pubDate>Sat, 22 Mar 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[Code reviews are a crucial part of the software development process, but they can be time-consuming and sometimes inconsistent. Today, I'll show you how to use Cursor, an AI-powered IDE, to create automated yet intelligent PR reviews on GitHub that maintain high standards while saving valuable developer time]]></description>
             <content:encoded><![CDATA[
@@ -574,7 +574,7 @@ While this automated system is powerful, it works best as a complement to human 
         <item>
             <title><![CDATA[Building AI Harvest Timesheet: My Journey with Cursor IDE]]></title>
             <link>https://surajadsul.me/blog/my_journey_with_cursor_ide</link>
-            <guid>https://surajadsul.me/blog/my_journey_with_cursor_ide</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/my_journey_with_cursor_ide</guid>
             <pubDate>Fri, 28 Feb 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[I built an app that turns Git commits into timesheet entries. The code came quickly. Deciding how many hours a commit is worth was the real problem, and I got part of it wrong.]]></description>
             <content:encoded><![CDATA[
@@ -665,7 +665,7 @@ The app is still useful as a first draft of a timesheet. Treat it as that, and c
         <item>
             <title><![CDATA[One Toggle That Changed the Browser Automation Landscape]]></title>
             <link>https://surajadsul.me/blog/one-toggle-that-changed-the-browser-automation-landscape</link>
-            <guid>https://surajadsul.me/blog/one-toggle-that-changed-the-browser-automation-landscape</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/one-toggle-that-changed-the-browser-automation-landscape</guid>
             <pubDate>Sat, 14 Mar 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[Chrome 146 shipped a built-in remote debugging toggle that changes how AI agents connect to your real browser. Here's what changed and which automation tools benefit most.]]></description>
             <content:encoded><![CDATA[
@@ -767,7 +767,7 @@ Chrome 146 doesn't just make existing tools easier — it lowers the activation 
         <item>
             <title><![CDATA[Prompting Techniques that you need to learn before creating the AI agents]]></title>
             <link>https://surajadsul.me/blog/prompting_techniques_that_you_need_to_learn_before_creating_the_ai_agents</link>
-            <guid>https://surajadsul.me/blog/prompting_techniques_that_you_need_to_learn_before_creating_the_ai_agents</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/prompting_techniques_that_you_need_to_learn_before_creating_the_ai_agents</guid>
             <pubDate>Sat, 27 Dec 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[Chain of thought, few-shot, tree of thought and ReAct: what each paper measured, what has changed since, and which ones still deserve your time.]]></description>
             <content:encoded><![CDATA[
@@ -878,7 +878,7 @@ Run your 20 inputs after each step. Keep the change if the results improve, and 
         <item>
             <title><![CDATA[The Silent Restructuring of Software Engineering]]></title>
             <link>https://surajadsul.me/blog/the_silent_restructuring_of_software_engineering</link>
-            <guid>https://surajadsul.me/blog/the_silent_restructuring_of_software_engineering</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/the_silent_restructuring_of_software_engineering</guid>
             <pubDate>Sat, 25 Oct 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[What's happening in tech right now looks familiar: teams getting smaller, projects getting shipped faster, AI replacing the slow parts of coding. It feels like another round of optimization. But it's bigger than that.]]></description>
             <content:encoded><![CDATA[
@@ -951,7 +951,7 @@ Machines can build the system. But they still need someone to remind them _why_ 
         <item>
             <title><![CDATA[Using Salesforce MCP Server: Natural Language Interface for Salesforce]]></title>
             <link>https://surajadsul.me/blog/using_salesforce_mcp_server</link>
-            <guid>https://surajadsul.me/blog/using_salesforce_mcp_server</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/using_salesforce_mcp_server</guid>
             <pubDate>Tue, 04 Mar 2025 00:00:00 GMT</pubDate>
             <description><![CDATA[Ask an AI assistant about your Salesforce data in plain English. How to set it up in a sandbox, what to type, and why you should limit what it can change.]]></description>
             <content:encoded><![CDATA[
@@ -1044,7 +1044,7 @@ I wouldn't use it for a report that people rely on. The assistant can write a sl
         <item>
             <title><![CDATA[What I learned building a Mac app with AI agents]]></title>
             <link>https://surajadsul.me/blog/what-i-learned-building-a-mac-app-with-ai-agents</link>
-            <guid>https://surajadsul.me/blog/what-i-learned-building-a-mac-app-with-ai-agents</guid>
+            <guid isPermaLink="false">https://surajadsul.me/blog/what-i-learned-building-a-mac-app-with-ai-agents</guid>
             <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
             <description><![CDATA[About 2,170 commits in 33 days of work, one person, and AI agents writing most of the code. Here is what went wrong and which rules I kept.]]></description>
             <content:encoded><![CDATA[

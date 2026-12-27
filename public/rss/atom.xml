@@ -2,14 +2,14 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://surajadsul.me</id>
     <title>Suraj Adsul's Blog</title>
-    <updated>2026-12-27T18:36:39.294Z</updated>
+    <updated>2026-12-27T18:46:31.596Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Suraj Adsul</name>
         <email>surajadsul02@gmail.com</email>
-        <uri>https://surajadsul.me</uri>
+        <uri>https://surajadsul.me/</uri>
     </author>
-    <link rel="alternate" href="https://surajadsul.me"/>
+    <link rel="alternate" href="https://surajadsul.me/"/>
     <subtitle>Articles about software development, technology, and personal experiences</subtitle>
     <logo>https://surajadsul.me/images/profile.jpg</logo>
     <icon>https://surajadsul.me/favicon.ico</icon>
@@ -98,7 +98,7 @@ If you aren't sure, do the task by hand in ChatGPT for a week. If you find yours
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -174,7 +174,7 @@ If you're like me—someone who loves great UI but struggled with CSS—I encour
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -284,7 +284,7 @@ In that case, fix the commits first. The worklog comes almost free after that.
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -439,7 +439,7 @@ The key to success is maintaining clear boundaries between legacy and modern CSS
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -588,7 +588,7 @@ While this automated system is powerful, it works best as a complement to human 
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -683,7 +683,7 @@ The app is still useful as a first draft of a timesheet. Treat it as that, and c
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -789,7 +789,7 @@ Chrome 146 doesn't just make existing tools easier — it lowers the activation 
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -904,7 +904,7 @@ Run your 20 inputs after each step. Keep the change if the results improve, and 
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -981,7 +981,7 @@ Machines can build the system. But they still need someone to remind them _why_ 
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -1078,7 +1078,7 @@ I wouldn't use it for a report that people rely on. The assistant can write a sl
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
     <entry>
@@ -1170,7 +1170,7 @@ Then write the check command. Without it, you are the check, and you cannot read
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
-            <uri>https://surajadsul.me</uri>
+            <uri>https://surajadsul.me/</uri>
         </author>
     </entry>
 </feed>

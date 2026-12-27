@@ -1,12 +1,21 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
+// The theme is the `dark` class on <html>, which the script in layout.js sets before React starts.
+const watchTheme = (onChange) => {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ['class'] });
+  return () => observer.disconnect();
+};
+const readIsDark = () => document.documentElement.classList.contains('dark');
+const serverIsDark = () => true;
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(true);
+  const isDark = useSyncExternalStore(watchTheme, readIsDark, serverIsDark);
   const [isVisible, setIsVisible] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
   const pathname = usePathname();
@@ -33,20 +42,13 @@ export default function Navbar() {
     };
   }, [lastScrollY]);
 
-  useEffect(() => {
-    // Check if dark mode is active
-    const isLight = document.documentElement.classList.contains('dark') === false;
-    setIsDark(!isLight);
-  }, []);
-
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
   const toggleDarkMode = () => {
     const newIsDark = !isDark;
-    setIsDark(newIsDark);
-    
+
     if (newIsDark) {
       document.documentElement.classList.add('dark');
       localStorage.theme = 'dark';

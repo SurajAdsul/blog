@@ -9,8 +9,8 @@ export function generateStaticParams() {
   }));
 }
 
-export default function PromptPage({ params }) {
-  const { slug } = params;
+export default async function PromptPage({ params }) {
+  const { slug } = await params;
   const prompt = getPromptBySlug(slug);
 
   if (!prompt) {

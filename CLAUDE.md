@@ -15,7 +15,7 @@ No test suite is configured.
 
 ## Architecture
 
-This is a **Next.js 15 static export blog** (`output: 'export'` in `next.config.mjs`). All pages are pre-rendered at build time — there is no Node.js runtime in production.
+This is a **Next.js 16 static export blog** (`output: 'export'` in `next.config.mjs`). All pages are pre-rendered at build time — there is no Node.js runtime in production. Builds run on Node 26 (`.nvmrc`, and `engines` in `package.json`, which Vercel reads).
 
 ### Content System
 

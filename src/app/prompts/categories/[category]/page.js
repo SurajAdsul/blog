@@ -9,8 +9,8 @@ export function generateStaticParams() {
   }));
 }
 
-export default function CategoryPage({ params }) {
-  const { category } = params;
+export default async function CategoryPage({ params }) {
+  const { category } = await params;
   const prompts = getPromptsByCategory(category);
   const categories = getAllCategories();
   const currentCategory = categories.find(cat => cat.slug === category);
