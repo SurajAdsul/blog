@@ -1,76 +1,103 @@
 ---
-title: Creating Worklogs Using Cursor AI Editor
+title: "Creating Worklogs Using Cursor AI Editor"
 date: '2025-03-02'
-description: "Learn how to efficiently create and manage daily worklogs using the Cursor AI editor with a structured approach."
-tags: ['cursor-ai', 'worklog', 'productivity']
+description: "Let Git supply the facts and let the AI write the sentences. A small script, one project rule, and a worklog you can check in a minute."
+tags: ['cursor-ai', 'worklog', 'productivity', 'git']
 ---
 
-Keeping a structured and detailed worklog is essential for tracking progress, maintaining accountability, and improving productivity. The Cursor AI editor provides an efficient way to maintain daily worklogs with a predefined structure. This guide outlines the best practices for creating and managing worklogs using Cursor AI.
+*Rewritten in December 2026. The first version was only a template.*
 
-## Worklog Format and Structure
-Each daily worklog should follow a consistent structure for clarity and ease of reference. The format should be as follows:
+If you ask an AI to write your worklog, it will write one. It will sound right. It may also include work you never did, because the model doesn't know what you did today.
 
-```markdown
-# Daily Worklog - [YYYY-MM-DD]
+Git knows most of it. So split the job in two: a script collects the facts, and the AI turns them into readable sentences.
 
-## Summary
-- Brief overview of the day's main accomplishments
-- Key decisions made
-- Any blockers encountered
-
-## Tasks Completed
-- [x] Task 1
-  - Details/Implementation notes
-- [x] Task 2
-  - Details/Implementation notes
-
-## In Progress
-- [ ] Ongoing task 1
-  - Current status
-  - Next steps
-
-## Blockers/Issues
-- List any blockers or issues encountered
-- Include potential solutions or workarounds
-
-## Notes
-- Additional important information
-- Links to relevant resources
-- Meeting notes or decisions
-
-## Tomorrow's Plan
-- [ ] Planned task 1
-- [ ] Planned task 2
-
-## Time Tracking
-- Task 1: X hours
-- Task 2: Y hours
-
-
-## Worklog Guidelines
-To maintain consistency and organization, adhere to these guidelines:
-
-1. **Date Format**: Always use `YYYY-MM-DD` (e.g., `2024-03-21`).
-2. **Storage Location**: Store worklogs in the directory structure `docs/worklogs/YYYY-MM/YYYY-MM-DD.md`.
-3. **Naming Convention**: Use lowercase filenames and adhere to the `YYYY-MM-DD.md` format.
-4. **Task Status**: Use `- [ ]` for incomplete tasks and `- [x]` for completed tasks.
-5. **Time Tracking**: Always include time spent on major tasks for better time management.
-6. **Links**: Include relevant links such as PRs, documentation, or meeting notes.
-7. **Blockers**: Clearly document any blockers, their status, and any attempted solutions.
-
-## Best Practices
-To ensure your worklogs remain useful and effective, follow these best practices:
-
-1. **Start at the Beginning of the Day**: Outline planned tasks and priorities.
-2. **Update Throughout the Day**: Keep track of completed tasks and new developments.
-3. **Finalize at the End of the Day**: Review and ensure completeness before storing.
-4. **Include Technical Details**: Be specific about implementations, changes, and issues faced.
-5. **Reference Relevant Tickets/Issues**: Include issue numbers and descriptions where applicable.
-6. **Maintain Professionalism**: Use clear and professional language.
-7. **Document Decisions and Rationale**: Ensure clarity on why certain decisions were made.
-
+```mermaid
+flowchart TD
+  accTitle: How the worklog is made
+  git[Your commits today] --> script[Script prints the facts]
+  script --> agent[AI writes the draft]
+  you[What Git cannot see] -->|you type it| agent
+  agent --> check[You check it against the facts]
+  check --> file[Saved in docs/worklogs]
+  class script,check accent
 ```
 
-## Conclusion
-By using the Cursor AI editor to maintain structured and detailed worklogs, you can enhance productivity and ensure better documentation of your daily work. Following the outlined structure, guidelines, and best practices will make worklogs more effective and easier to review in the future.
+## Step 1: collect the facts
 
+Save this script as `scripts/worklog-facts.sh`:
+
+```sh
+#!/bin/sh
+# Prints one day's commits by you, from every branch of this repository.
+# Usage: worklog-facts.sh [YYYY-MM-DD]
+set -eu
+day="${1:-$(date +%F)}"
+me="$(git config user.email)"
+
+echo "Repository: $(basename "$(git rev-parse --show-toplevel)")"
+echo "Date: $day"
+git log --all --no-merges --reverse --author="$me" \
+  --since="$day 00:00:00" --until="$day 23:59:59" \
+  --date=format:%H:%M --format='%n%ad %h %s%n%b' --stat
+echo "Not committed yet:"
+git status --short
+```
+
+Run it with `sh scripts/worklog-facts.sh`. Add a date to see an earlier day.
+
+Three details matter:
+
+- `--all` reads every branch. Without it, you lose the work you did before you switched branches.
+- `--stat` lists the files in each commit, so the AI has something to go on when a commit message only says "fix".
+- The last line shows work that you have not committed. For an earlier day, ignore that part, because it always describes the present.
+
+## Step 2: write the rule once
+
+Cursor reads project rules from `.cursor/rules`. Each rule is an `.mdc` file with a short header. Create `.cursor/rules/worklog.mdc`:
+
+```markdown
+---
+description: Write my daily worklog from Git facts
+alwaysApply: false
+---
+
+When I ask for a worklog:
+
+1. Run `sh scripts/worklog-facts.sh` with the date I give, or with no date for today.
+2. Use only that output and what I tell you in the chat.
+3. Group commits that belong to the same task. Give the commit hash for each one.
+4. If a commit message is unclear, read the diff before you describe it.
+5. Never write hours, meetings or blockers unless I gave them to you. Ask instead.
+6. Save the file as `docs/worklogs/YYYY-MM/YYYY-MM-DD.md`.
+
+Use these headings: Done, In progress, Blocked, Next.
+Leave out a heading that has nothing under it.
+```
+
+Because `alwaysApply` is off, the agent reads the description and uses the rule when you ask for a worklog. It does not load it into every other chat.
+
+The same text works in an `AGENTS.md` file if you use a different agent. Nothing here depends on Cursor.
+
+## Step 3: ask, then add what Git can't see
+
+At the end of the day, type something like this:
+
+> Write today's worklog. I also reviewed the billing pull request, and I'm blocked on access to the staging database.
+
+Git has no record of a code review, a call, or an hour lost to a problem that you did not solve. Those are often what your team most needs to read, so say them yourself.
+
+## Check it before you share it
+
+Read the draft beside the script's output. I would look for three things:
+
+- **A task with no commit hash.** Either you told the AI about it, or it was invented.
+- **A claim that is too strong.** "Fixed the login bug" and "added a check to the login form" are different statements.
+- **Hours.** Git shows when you committed, not how long you worked. Don't let the AI turn one into the other.
+
+I have written about that last point separately, because I once [built an app that did it](/blog/my_journey_with_cursor_ide).
+
+## Is it worth it?
+
+It helps if you commit in small steps and write honest messages. If your whole day is one commit called "changes", the script has nothing to say, and the AI will fill the gap.
+
+In that case, fix the commits first. The worklog comes almost free after that.

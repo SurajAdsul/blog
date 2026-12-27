@@ -1,102 +1,88 @@
 ---
 title: "Building AI Harvest Timesheet: My Journey with Cursor IDE"
 date: '2025-02-28'
-description: "Exploring how Cursor IDE enhanced the development of AI Harvest Timesheet, an application that converts Git commits into Harvest time entries."
+description: "I built an app that turns Git commits into timesheet entries. The code came quickly. Deciding how many hours a commit is worth was the real problem, and I got part of it wrong."
 tags: ['cursor', 'ai', 'harvest', 'timesheet', 'git', 'development']
 ---
 
-As a developer who values both productivity and accuracy in time tracking, I embarked on a journey to create AI Harvest Timesheet, an innovative application that bridges the gap between Git commits and Harvest time entries. In this blog post, I'll share my experience building this application using Cursor, a cutting-edge IDE that made the development process smoother and more efficient.
+*Rewritten in December 2026, after I read the code again and ran it.*
 
-## The Project Vision
+In February 2025 I built [AI Harvest Timesheet](https://github.com/Tech9Apps/ai-harvest-timesheet), a Mac app that reads your Git commits and creates time entries in Harvest. I used Cursor for the work. The first commit was on 9 February, and version 2.0.2 was out on 20 February.
 
-The idea was born from a common pain point many developers face: maintaining accurate time records while staying focused on coding. I envisioned an application that would:
-- Automatically convert Git commits into Harvest time entries
-- Intelligently distribute hours across commits
-- Provide a modern, user-friendly interface
-- Handle multiple repositories seamlessly
-- Integrate smoothly with Harvest's API
+The first version of this post praised the tools. This one is about the problem.
 
-## Why Cursor?
+## A commit doesn't know how long it took
 
-Cursor proved to be an invaluable tool throughout the development process. Its AI-powered features and intuitive interface significantly enhanced my development workflow. Here's how Cursor helped at various stages:
+Git records when you committed and what changed. It does not record when you started. One line can take a day to find, and 500 lines can come from a code generator.
 
-&nbsp;
+So the app can't measure hours. It can only divide them. You say that the day had 8 hours, and it shares them between your commits.
 
-### 1. Project Setup and Structure
+```mermaid
+flowchart TD
+  accTitle: How the app divides a day
+  commits[Commits of the day] --> weight[Give each commit a weight]
+  day[8 hours] --> share[Share the hours by weight]
+  weight --> share
+  share --> limits[Apply the smallest and largest hours]
+  limits --> round[Round, and keep the total at 8]
+  round --> edit[You correct it]
+  class weight,limits accent
+```
 
-Cursor's intelligent code suggestions helped me set up the project structure efficiently. The application is built with Electron, and Cursor's understanding of the framework made it easier to:
-- Set up the initial boilerplate
-- Organize the codebase into logical components
-- Manage dependencies effectively
+## How it weighs a commit
 
-### 2. Feature Implementation
+The default method adds points for three things: how many files changed, how many lines changed, and what kind of files they were. Source code counts for more than tests, and tests count for more than configuration.
 
-Some of the key features where Cursor's AI capabilities shined include:
+The points for size have a limit. Without one, a commit that updates a lock file would take the whole day.
 
-&nbsp;
+The app contains a small worked example. I ran it again for this post:
 
-#### Smart Git Integration
-Cursor helped me implement complex Git operations with its context-aware code completion and documentation integration. The IDE's suggestions were particularly helpful when working with:
-- Repository management
-- Commit history processing
-- Branch pattern recognition
+| Commit | Size | Hours |
+|---|---|---|
+| Major feature | 3 files, 200 lines | 5.08 |
+| Update tests | 2 files, 40 lines | 2.40 |
+| Small config change | 1 file, 7 lines | 0.52 |
 
-#### Harvest API Integration
-When implementing the Harvest API integration, Cursor's ability to understand API documentation and suggest relevant code patterns made the process much smoother. This included:
-- API authentication
-- Project and task synchronization
-- Time entry creation
+That looks believable, and it adds up to exactly 8.
 
-#### User Interface Development
-The modern Material UI implementation was streamlined thanks to Cursor's:
-- Component suggestions
-- CSS assistance
-- Layout optimization hints
+## The limit that didn't hold
 
-&nbsp;
+Look at the first row again. The settings for that example say that one commit can have at most 4 hours. It got 5.08.
 
-### 3. Error Handling and Testing
+The app does apply the limit. Then it notices that the total is no longer 8, and it multiplies everything to get back to 8. That second step pushes the large commit over the limit again.
 
-Cursor's AI capabilities were instrumental in:
-- Identifying potential edge cases
-- Suggesting robust error handling patterns
-- Helping write comprehensive tests
+It is clearer with one commit in the day:
 
-## Key Technical Challenges and Solutions
+| Commits | Largest allowed | What the app gives |
+|---|---|---|
+| One commit | 4 hours | 8 hours |
+| One of 200 lines, one of 3 lines | 4 hours | 5.39 and 2.61 hours |
 
-### 1. Time Distribution Algorithm
-One of the most complex aspects was developing an algorithm for intelligent hour distribution. Cursor helped by:
-- Suggesting optimal data structures
-- Identifying edge cases in the distribution logic
-- Providing relevant mathematical implementations
+The second row has another problem. A change of 3 lines gets more than two and a half hours.
 
-### 2. Multi-Repository Management
-Managing multiple Git repositories required careful state management. Cursor assisted with:
-- Efficient data storage patterns
-- Concurrent operation handling
-- Repository settings persistence
+Two rules disagree here: "never more than 4 hours" and "always exactly 8 in total". With one commit, you can't keep both. The code quietly chose the total. A better app would keep the limit, show that 4 hours are not explained, and ask you about them.
 
-### 3. Webhook Integration
-Implementing webhook support for custom message formatting was made easier with Cursor's:
-- API endpoint suggestions
-- JSON parsing implementations
-- Error handling patterns
+The example has been in the code since 2025, in the same file as the limit that it breaks.
 
-## Lessons Learned
+## Days are harder than they look
 
-Throughout this project, I learned several valuable lessons:
+In April I came back to fix how the app picks the commits for a day. The first version sent Git a date as text, such as `2025-02-10 00:00:00`. The fix sends an exact moment in time, and then checks each commit against the range a second time.
 
-1. **AI-Powered Development**: Cursor's AI capabilities significantly reduced development time and improved code quality.
+The app also reads only the branch that is open. If you worked on two branches in one day, you see half of your work.
 
-2. **Code Organization**: The importance of maintaining a clean, modular codebase was reinforced by Cursor's suggestions.
+## What the AI was good at
 
-3. **Documentation**: Cursor helped maintain comprehensive documentation alongside the code.
+Cursor was useful for the parts that many people have written before: the Electron setup, the Material UI screens, and the calls to the Harvest API.
 
-## Conclusion
+The conflict between the two rules still went into the release. The code ran, the total was right, and the table looked good.
 
-Building AI Harvest Timesheet with Cursor was an enlightening experience that showcased the power of AI-assisted development. The final product is a robust, user-friendly application that solves a real problem for developers.
+About a fifth of the 99 commits are about builds, packaging and the release pipeline. Three in a row are called "AI fix".
 
-The combination of Cursor's intelligent features and my vision for automated time tracking resulted in an application that I'm proud of and that others find valuable. 
+## What I would do differently
 
-For developers interested in trying out AI Harvest Timesheet or contributing to its development, you can find the project at [GitHub repository link](https://github.com/Tech9Apps/ai-harvest-timesheet).
+1. **Write the rules down before the code.** "At most 4 hours" and "exactly 8 in total" on one page would have shown the conflict.
+2. **Test the promise and not the example.** One test that says "no commit is ever above the limit" fails at once.
+3. **Show uncertainty.** The numbers are a guess, and "5.08" does not look like one. "About 5" would be more honest.
+4. **Ask the person.** You know which commit was hard. A quick correction from you is worth more than a better formula.
 
+The app is still useful as a first draft of a timesheet. Treat it as that, and change the numbers before you send them.

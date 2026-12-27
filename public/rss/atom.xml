@@ -2,7 +2,7 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
     <id>https://surajadsul.me</id>
     <title>Suraj Adsul's Blog</title>
-    <updated>2026-12-27T18:16:58.540Z</updated>
+    <updated>2026-12-27T18:36:39.294Z</updated>
     <generator>https://github.com/jpmonette/feed</generator>
     <author>
         <name>Suraj Adsul</name>
@@ -19,62 +19,81 @@
         <id>https://surajadsul.me/blog/chatgpt_vs_openai_api_whats_the_difference</id>
         <link href="https://surajadsul.me/blog/chatgpt_vs_openai_api_whats_the_difference"/>
         <updated>2025-11-01T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[When people hear ChatGPT and OpenAI API, they often assume they are the same thing. In reality, they are two different ways of accessing OpenAI’s language models. ChatGPT is the ready-to-use product that OpenAI provides to end users.]]></summary>
+        <summary type="html"><![CDATA[One is a finished app and the other is a set of parts. What you pay for, what is remembered, which tools you get, and how to choose.]]></summary>
         <content type="html"><![CDATA[
-ChatGPT vs OpenAI API: What’s the Difference?
+*Rewritten in December 2026. The first version said that the API has no built-in tools, which is wrong.*
 
-When people hear _ChatGPT_ and _OpenAI API_, they often assume they are the same thing. In reality, they are two different ways of accessing OpenAI’s language models.
+ChatGPT is an app for people. The OpenAI API is a service for programs. Both use OpenAI's models, but you pay for them separately, and they behave differently.
 
-## ChatGPT: A Complete User Experience
+That causes three common surprises: a ChatGPT plan doesn't pay for your API calls, the API doesn't remember your last message unless you ask it to, and the same question can get a different answer in each.
 
-ChatGPT is the **ready-to-use product** that OpenAI provides to end users. It’s what you interact with on the web app or mobile app. You can type questions, upload files, or even use images and voice in some versions. OpenAI has built a full experience around the underlying model:
+```mermaid
+flowchart TD
+  accTitle: Where each one does the work
+  you[You] --> chatgpt[ChatGPT]
+  chatgpt -->|adds instructions, history and tools| models[OpenAI models]
+  users[Your users] --> app[Your app]
+  app -->|you add these yourself| api[OpenAI API]
+  api --> models
+  class app accent
+```
 
-- **Interface**: clean chat UI with conversation history.
-- **Hardware Control**: ChatGPT has its own hardware infrastructure, enabling them to regulate pricing and offer cost-effective analysis compared to developing a custom app using their API.
-- **Tools**: some versions of ChatGPT include browsing, code execution (data analysis), or third-party plugins.
-- **Memory**: newer versions can “remember” past interactions over sessions.
-- **Dynamic model usage**: ChatGPT can intelligently switch between different underlying models depending on the task. For example, a lightweight model might handle quick conversation, while a more advanced one (like GPT-4) may be called for complex reasoning or code execution. This blending makes responses feel seamless, but it also means the exact model used can vary during a session.
-- **Defaults**: temperature, formatting, and guardrails are tuned for a helpful, safe conversation.
+## The short version
 
-When you upload a CSV or ask ChatGPT to do some analysis, the model is running inside OpenAI’s environment with pre-installed tools. You don’t see the complexity — it just works.
+| | ChatGPT | OpenAI API |
+|---|---|---|
+| Made for | A person who types | A program that sends requests |
+| You pay | A plan, or nothing on the free one | For what you use |
+| Remembers the conversation | Yes | Only if you set it up |
+| Tools, such as web search | Ready to use | You turn on each one |
+| Instructions behind the scenes | Written by OpenAI | Written by you |
+| Which model answers | Chosen in the app | Named in your request |
 
+## You pay for them separately
 
-## OpenAI API: Direct Access to the Model
+OpenAI's help center says it directly: "ChatGPT and the API platform have separate billing systems." Some plans include promotional credits for the API, but the two bills stay separate.
 
-The OpenAI API, on the other hand, gives you the **raw model** without the additional tools or interface. Think of it as the engine under the hood. Through the API, developers can send structured prompts and receive outputs from the model in their own apps.
+The API charges for tokens, which are pieces of text. You pay for the text you send and for the text you get back. Some tools have a price of their own as well. In December 2026, web search costs $10 for 1,000 calls, plus the tokens it reads. Check [the price list](https://developers.openai.com/api/docs/pricing) before you plan around any number here.
 
-Key differences:
+## The API forgets by default
 
-- **No interface**: You build the UI or workflow around the API.
-- **No access to websearch**: You have to use third party tools integrate the web search. Some model have started supporting the websearch natively.
-- **No built-in tools**: The model does not have browsing, code execution, or data upload unless you implement them.
-- **Full control**: You decide the system prompt, memory handling, and how responses are presented.
-- **Integration power**: You can connect the model to your own data sources, APIs, or business logic.
-- **Pricing model**: You pay per token (input and output text), not per subscription.
-- **Fixed model selection**: In the API, you explicitly choose which model to call (`gpt-4.1`, `gpt-4o-mini`, etc.), and that’s the one that processes your request. This makes it more predictable than ChatGPT, but also means you must balance cost and performance yourself.
+Each request to the API stands alone. If you send "make it shorter", the model has no idea what "it" is.
 
-For example, if you want your AI to analyze a CSV, the API itself won’t magically parse the file. You must handle the file upload, extract the data (e.g., with Python and pandas), and then pass either the raw text or structured summaries into the model. The model provides intelligence, but the surrounding pipeline is your responsibility.
+You have [three ways](https://developers.openai.com/api/docs/guides/conversation-state) to fix that:
 
-![Cursor PR Review](</blog/chatgptvsopenai.png>)
+1. Send the earlier messages again with each request.
+2. Send the ID of the previous response, and let OpenAI look up the rest.
+3. Keep a conversation object on OpenAI's side.
 
-## Why the Difference Matters
+The second one looks free, but it isn't. All the earlier text in the chain is still billed as input each time. A long conversation gets more expensive with every message, whichever way you choose.
 
-If your goal is simply to **use AI for yourself** — brainstorming, writing, quick data analysis — ChatGPT is the right choice. It’s polished, easy, and requires no setup.
+## The API has tools too
 
-If your goal is to **embed AI into your own product or workflow**, then the API is the way to go. It gives you flexibility to:
+The API offers [many of them](https://developers.openai.com/api/docs/guides/tools), including web search, file search, code interpreter, image generation, computer use, and connections to MCP servers.
 
-- Connect the model with private data (databases, APIs).
-- Add your own tools (custom code execution, search).
-- Control the prompts and outputs for consistent results.
-- Scale to multiple users inside your business.
+You still have to turn them on. If you ask the API about today's news without web search, you get an answer from the model's training data, and it may be wrong. To analyze a CSV file, you can give the model a code interpreter and let it run Python. You no longer need to write that part.
 
-## Quick Analogy
+Your own data is still your job. The API has no access to your database until you write a function that fetches from it.
 
-Think of ChatGPT as **Tesla’s finished car** — ready to drive, with autopilot and entertainment system included. The OpenAI API is the **Tesla engine** — powerful, but you have to build your own car around it.
+## Why the answers differ
 
+People often test a prompt in ChatGPT, move it to the API, and get something else. The model may be the same, but the rest of the input is not. ChatGPT adds its own instructions, it may know things about you from earlier chats, and it may search the web.
 
-**In short**: ChatGPT is a complete experience with tools and dynamic model switching. The OpenAI API gives you the raw model you explicitly choose — flexible, predictable, and ready to integrate into your own systems.
+Test a prompt in the place where it will run. A good result in ChatGPT is a hint, not a test.
 
+## What about your data?
+
+For the API, OpenAI says that your data isn't used to train its models unless you choose to share it. By default, it keeps logs for up to 30 days to look for abuse. [The details are here](https://developers.openai.com/api/docs/guides/your-data).
+
+ChatGPT has its own data settings, and they depend on your plan. Look at them before you paste anything that belongs to a customer.
+
+## Which one should you use?
+
+Use **ChatGPT** when a person is asking and a person will read the answer. That covers writing, learning, and a quick look at a file. Building an app for this is wasted work.
+
+Use the **API** when something else must happen without you: a support tool that answers customers, a job that sorts 5,000 emails, or a feature in your product.
+
+If you aren't sure, do the task by hand in ChatGPT for a week. If you find yourself pasting the same prompt each day, you have found the thing to build.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
@@ -163,77 +182,104 @@ If you're like me—someone who loves great UI but struggled with CSS—I encour
         <id>https://surajadsul.me/blog/creating_worklogs_using_cursor_ai_editor</id>
         <link href="https://surajadsul.me/blog/creating_worklogs_using_cursor_ai_editor"/>
         <updated>2025-03-02T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Learn how to efficiently create and manage daily worklogs using the Cursor AI editor with a structured approach.]]></summary>
+        <summary type="html"><![CDATA[Let Git supply the facts and let the AI write the sentences. A small script, one project rule, and a worklog you can check in a minute.]]></summary>
         <content type="html"><![CDATA[
-Keeping a structured and detailed worklog is essential for tracking progress, maintaining accountability, and improving productivity. The Cursor AI editor provides an efficient way to maintain daily worklogs with a predefined structure. This guide outlines the best practices for creating and managing worklogs using Cursor AI.
+*Rewritten in December 2026. The first version was only a template.*
 
-## Worklog Format and Structure
-Each daily worklog should follow a consistent structure for clarity and ease of reference. The format should be as follows:
+If you ask an AI to write your worklog, it will write one. It will sound right. It may also include work you never did, because the model doesn't know what you did today.
 
-```markdown
-# Daily Worklog - [YYYY-MM-DD]
+Git knows most of it. So split the job in two: a script collects the facts, and the AI turns them into readable sentences.
 
-## Summary
-- Brief overview of the day's main accomplishments
-- Key decisions made
-- Any blockers encountered
-
-## Tasks Completed
-- [x] Task 1
-  - Details/Implementation notes
-- [x] Task 2
-  - Details/Implementation notes
-
-## In Progress
-- [ ] Ongoing task 1
-  - Current status
-  - Next steps
-
-## Blockers/Issues
-- List any blockers or issues encountered
-- Include potential solutions or workarounds
-
-## Notes
-- Additional important information
-- Links to relevant resources
-- Meeting notes or decisions
-
-## Tomorrow's Plan
-- [ ] Planned task 1
-- [ ] Planned task 2
-
-## Time Tracking
-- Task 1: X hours
-- Task 2: Y hours
-
-
-## Worklog Guidelines
-To maintain consistency and organization, adhere to these guidelines:
-
-1. **Date Format**: Always use `YYYY-MM-DD` (e.g., `2024-03-21`).
-2. **Storage Location**: Store worklogs in the directory structure `docs/worklogs/YYYY-MM/YYYY-MM-DD.md`.
-3. **Naming Convention**: Use lowercase filenames and adhere to the `YYYY-MM-DD.md` format.
-4. **Task Status**: Use `- [ ]` for incomplete tasks and `- [x]` for completed tasks.
-5. **Time Tracking**: Always include time spent on major tasks for better time management.
-6. **Links**: Include relevant links such as PRs, documentation, or meeting notes.
-7. **Blockers**: Clearly document any blockers, their status, and any attempted solutions.
-
-## Best Practices
-To ensure your worklogs remain useful and effective, follow these best practices:
-
-1. **Start at the Beginning of the Day**: Outline planned tasks and priorities.
-2. **Update Throughout the Day**: Keep track of completed tasks and new developments.
-3. **Finalize at the End of the Day**: Review and ensure completeness before storing.
-4. **Include Technical Details**: Be specific about implementations, changes, and issues faced.
-5. **Reference Relevant Tickets/Issues**: Include issue numbers and descriptions where applicable.
-6. **Maintain Professionalism**: Use clear and professional language.
-7. **Document Decisions and Rationale**: Ensure clarity on why certain decisions were made.
-
+```mermaid
+flowchart TD
+  accTitle: How the worklog is made
+  git[Your commits today] --> script[Script prints the facts]
+  script --> agent[AI writes the draft]
+  you[What Git cannot see] -->|you type it| agent
+  agent --> check[You check it against the facts]
+  check --> file[Saved in docs/worklogs]
+  class script,check accent
 ```
 
-## Conclusion
-By using the Cursor AI editor to maintain structured and detailed worklogs, you can enhance productivity and ensure better documentation of your daily work. Following the outlined structure, guidelines, and best practices will make worklogs more effective and easier to review in the future.
+## Step 1: collect the facts
 
+Save this script as `scripts/worklog-facts.sh`:
+
+```sh
+#!/bin/sh
+# Prints one day's commits by you, from every branch of this repository.
+# Usage: worklog-facts.sh [YYYY-MM-DD]
+set -eu
+day="${1:-$(date +%F)}"
+me="$(git config user.email)"
+
+echo "Repository: $(basename "$(git rev-parse --show-toplevel)")"
+echo "Date: $day"
+git log --all --no-merges --reverse --author="$me" \
+  --since="$day 00:00:00" --until="$day 23:59:59" \
+  --date=format:%H:%M --format='%n%ad %h %s%n%b' --stat
+echo "Not committed yet:"
+git status --short
+```
+
+Run it with `sh scripts/worklog-facts.sh`. Add a date to see an earlier day.
+
+Three details matter:
+
+- `--all` reads every branch. Without it, you lose the work you did before you switched branches.
+- `--stat` lists the files in each commit, so the AI has something to go on when a commit message only says "fix".
+- The last line shows work that you have not committed. For an earlier day, ignore that part, because it always describes the present.
+
+## Step 2: write the rule once
+
+Cursor reads project rules from `.cursor/rules`. Each rule is an `.mdc` file with a short header. Create `.cursor/rules/worklog.mdc`:
+
+```markdown
+---
+description: Write my daily worklog from Git facts
+alwaysApply: false
+---
+
+When I ask for a worklog:
+
+1. Run `sh scripts/worklog-facts.sh` with the date I give, or with no date for today.
+2. Use only that output and what I tell you in the chat.
+3. Group commits that belong to the same task. Give the commit hash for each one.
+4. If a commit message is unclear, read the diff before you describe it.
+5. Never write hours, meetings or blockers unless I gave them to you. Ask instead.
+6. Save the file as `docs/worklogs/YYYY-MM/YYYY-MM-DD.md`.
+
+Use these headings: Done, In progress, Blocked, Next.
+Leave out a heading that has nothing under it.
+```
+
+Because `alwaysApply` is off, the agent reads the description and uses the rule when you ask for a worklog. It does not load it into every other chat.
+
+The same text works in an `AGENTS.md` file if you use a different agent. Nothing here depends on Cursor.
+
+## Step 3: ask, then add what Git can't see
+
+At the end of the day, type something like this:
+
+> Write today's worklog. I also reviewed the billing pull request, and I'm blocked on access to the staging database.
+
+Git has no record of a code review, a call, or an hour lost to a problem that you did not solve. Those are often what your team most needs to read, so say them yourself.
+
+## Check it before you share it
+
+Read the draft beside the script's output. I would look for three things:
+
+- **A task with no commit hash.** Either you told the AI about it, or it was invented.
+- **A claim that is too strong.** "Fixed the login bug" and "added a check to the login form" are different statements.
+- **Hours.** Git shows when you committed, not how long you worked. Don't let the AI turn one into the other.
+
+I have written about that last point separately, because I once [built an app that did it](/blog/my_journey_with_cursor_ide).
+
+## Is it worth it?
+
+It helps if you commit in small steps and write honest messages. If your whole day is one commit called "changes", the script has nothing to say, and the AI will fill the gap.
+
+In that case, fix the commits first. The worklog comes almost free after that.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
@@ -550,103 +596,89 @@ While this automated system is powerful, it works best as a complement to human 
         <id>https://surajadsul.me/blog/my_journey_with_cursor_ide</id>
         <link href="https://surajadsul.me/blog/my_journey_with_cursor_ide"/>
         <updated>2025-02-28T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Exploring how Cursor IDE enhanced the development of AI Harvest Timesheet, an application that converts Git commits into Harvest time entries.]]></summary>
+        <summary type="html"><![CDATA[I built an app that turns Git commits into timesheet entries. The code came quickly. Deciding how many hours a commit is worth was the real problem, and I got part of it wrong.]]></summary>
         <content type="html"><![CDATA[
-As a developer who values both productivity and accuracy in time tracking, I embarked on a journey to create AI Harvest Timesheet, an innovative application that bridges the gap between Git commits and Harvest time entries. In this blog post, I'll share my experience building this application using Cursor, a cutting-edge IDE that made the development process smoother and more efficient.
+*Rewritten in December 2026, after I read the code again and ran it.*
 
-## The Project Vision
+In February 2025 I built [AI Harvest Timesheet](https://github.com/Tech9Apps/ai-harvest-timesheet), a Mac app that reads your Git commits and creates time entries in Harvest. I used Cursor for the work. The first commit was on 9 February, and version 2.0.2 was out on 20 February.
 
-The idea was born from a common pain point many developers face: maintaining accurate time records while staying focused on coding. I envisioned an application that would:
-- Automatically convert Git commits into Harvest time entries
-- Intelligently distribute hours across commits
-- Provide a modern, user-friendly interface
-- Handle multiple repositories seamlessly
-- Integrate smoothly with Harvest's API
+The first version of this post praised the tools. This one is about the problem.
 
-## Why Cursor?
+## A commit doesn't know how long it took
 
-Cursor proved to be an invaluable tool throughout the development process. Its AI-powered features and intuitive interface significantly enhanced my development workflow. Here's how Cursor helped at various stages:
+Git records when you committed and what changed. It does not record when you started. One line can take a day to find, and 500 lines can come from a code generator.
 
-&nbsp;
+So the app can't measure hours. It can only divide them. You say that the day had 8 hours, and it shares them between your commits.
 
-### 1. Project Setup and Structure
+```mermaid
+flowchart TD
+  accTitle: How the app divides a day
+  commits[Commits of the day] --> weight[Give each commit a weight]
+  day[8 hours] --> share[Share the hours by weight]
+  weight --> share
+  share --> limits[Apply the smallest and largest hours]
+  limits --> round[Round, and keep the total at 8]
+  round --> edit[You correct it]
+  class weight,limits accent
+```
 
-Cursor's intelligent code suggestions helped me set up the project structure efficiently. The application is built with Electron, and Cursor's understanding of the framework made it easier to:
-- Set up the initial boilerplate
-- Organize the codebase into logical components
-- Manage dependencies effectively
+## How it weighs a commit
 
-### 2. Feature Implementation
+The default method adds points for three things: how many files changed, how many lines changed, and what kind of files they were. Source code counts for more than tests, and tests count for more than configuration.
 
-Some of the key features where Cursor's AI capabilities shined include:
+The points for size have a limit. Without one, a commit that updates a lock file would take the whole day.
 
-&nbsp;
+The app contains a small worked example. I ran it again for this post:
 
-#### Smart Git Integration
-Cursor helped me implement complex Git operations with its context-aware code completion and documentation integration. The IDE's suggestions were particularly helpful when working with:
-- Repository management
-- Commit history processing
-- Branch pattern recognition
+| Commit | Size | Hours |
+|---|---|---|
+| Major feature | 3 files, 200 lines | 5.08 |
+| Update tests | 2 files, 40 lines | 2.40 |
+| Small config change | 1 file, 7 lines | 0.52 |
 
-#### Harvest API Integration
-When implementing the Harvest API integration, Cursor's ability to understand API documentation and suggest relevant code patterns made the process much smoother. This included:
-- API authentication
-- Project and task synchronization
-- Time entry creation
+That looks believable, and it adds up to exactly 8.
 
-#### User Interface Development
-The modern Material UI implementation was streamlined thanks to Cursor's:
-- Component suggestions
-- CSS assistance
-- Layout optimization hints
+## The limit that didn't hold
 
-&nbsp;
+Look at the first row again. The settings for that example say that one commit can have at most 4 hours. It got 5.08.
 
-### 3. Error Handling and Testing
+The app does apply the limit. Then it notices that the total is no longer 8, and it multiplies everything to get back to 8. That second step pushes the large commit over the limit again.
 
-Cursor's AI capabilities were instrumental in:
-- Identifying potential edge cases
-- Suggesting robust error handling patterns
-- Helping write comprehensive tests
+It is clearer with one commit in the day:
 
-## Key Technical Challenges and Solutions
+| Commits | Largest allowed | What the app gives |
+|---|---|---|
+| One commit | 4 hours | 8 hours |
+| One of 200 lines, one of 3 lines | 4 hours | 5.39 and 2.61 hours |
 
-### 1. Time Distribution Algorithm
-One of the most complex aspects was developing an algorithm for intelligent hour distribution. Cursor helped by:
-- Suggesting optimal data structures
-- Identifying edge cases in the distribution logic
-- Providing relevant mathematical implementations
+The second row has another problem. A change of 3 lines gets more than two and a half hours.
 
-### 2. Multi-Repository Management
-Managing multiple Git repositories required careful state management. Cursor assisted with:
-- Efficient data storage patterns
-- Concurrent operation handling
-- Repository settings persistence
+Two rules disagree here: "never more than 4 hours" and "always exactly 8 in total". With one commit, you can't keep both. The code quietly chose the total. A better app would keep the limit, show that 4 hours are not explained, and ask you about them.
 
-### 3. Webhook Integration
-Implementing webhook support for custom message formatting was made easier with Cursor's:
-- API endpoint suggestions
-- JSON parsing implementations
-- Error handling patterns
+The example has been in the code since 2025, in the same file as the limit that it breaks.
 
-## Lessons Learned
+## Days are harder than they look
 
-Throughout this project, I learned several valuable lessons:
+In April I came back to fix how the app picks the commits for a day. The first version sent Git a date as text, such as `2025-02-10 00:00:00`. The fix sends an exact moment in time, and then checks each commit against the range a second time.
 
-1. **AI-Powered Development**: Cursor's AI capabilities significantly reduced development time and improved code quality.
+The app also reads only the branch that is open. If you worked on two branches in one day, you see half of your work.
 
-2. **Code Organization**: The importance of maintaining a clean, modular codebase was reinforced by Cursor's suggestions.
+## What the AI was good at
 
-3. **Documentation**: Cursor helped maintain comprehensive documentation alongside the code.
+Cursor was useful for the parts that many people have written before: the Electron setup, the Material UI screens, and the calls to the Harvest API.
 
-## Conclusion
+The conflict between the two rules still went into the release. The code ran, the total was right, and the table looked good.
 
-Building AI Harvest Timesheet with Cursor was an enlightening experience that showcased the power of AI-assisted development. The final product is a robust, user-friendly application that solves a real problem for developers.
+About a fifth of the 99 commits are about builds, packaging and the release pipeline. Three in a row are called "AI fix".
 
-The combination of Cursor's intelligent features and my vision for automated time tracking resulted in an application that I'm proud of and that others find valuable. 
+## What I would do differently
 
-For developers interested in trying out AI Harvest Timesheet or contributing to its development, you can find the project at [GitHub repository link](https://github.com/Tech9Apps/ai-harvest-timesheet).
+1. **Write the rules down before the code.** "At most 4 hours" and "exactly 8 in total" on one page would have shown the conflict.
+2. **Test the promise and not the example.** One test that says "no commit is ever above the limit" fails at once.
+3. **Show uncertainty.** The numbers are a guess, and "5.08" does not look like one. "About 5" would be more honest.
+4. **Ask the person.** You know which commit was hard. A quick correction from you is worth more than a better formula.
 
+The app is still useful as a first draft of a timesheet. Treat it as that, and change the numbers before you send them.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>
@@ -765,174 +797,110 @@ Chrome 146 doesn't just make existing tools easier — it lowers the activation 
         <id>https://surajadsul.me/blog/prompting_techniques_that_you_need_to_learn_before_creating_the_ai_agents</id>
         <link href="https://surajadsul.me/blog/prompting_techniques_that_you_need_to_learn_before_creating_the_ai_agents"/>
         <updated>2025-12-27T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Before diving into examples, understand this: prompting techniques are the building blocks of effective AI agents. The difference between an agent that saves 2 hours per week and one that saves 20 hours per week is almost always in how it's prompted.]]></summary>
+        <summary type="html"><![CDATA[Chain of thought, few-shot, tree of thought and ReAct: what each paper measured, what has changed since, and which ones still deserve your time.]]></summary>
         <content type="html"><![CDATA[
+*Rewritten in December 2026, with the papers' own numbers in place of made-up examples.*
 
-Before diving into examples, understand this: **prompting techniques are the building blocks of effective AI agents**. Whether you're building automated workflows, customer service bots, or research assistants, the quality of your agent's performance directly depends on how well you structure its reasoning process.
+Most lists of prompting techniques name the same four: chain of thought, few-shot, tree of thought, and ReAct. They come from papers published between 2020 and 2023. The models have changed since then, and so has the advice.
 
+Here is what each one is, what it was shown to do, and what I would do with it now.
 
-## **Why This Matters: The Foundation of Effective AI Agents**
+## Which one do you need?
 
-Think of it this way:
-- **Basic prompts** = Simple tools that answer questions
-- **Advanced prompting techniques** = The cognitive architecture that makes agents reliable, accurate, and trustworthy
-- **Well-designed agents** = Combinations of these techniques working together systematically
+```mermaid
+flowchart TD
+  accTitle: Choosing a technique
+  start[What goes wrong?] -->|the format varies| few[Few-shot: show examples]
+  start -->|facts are missing| react[ReAct: give it tools]
+  start -->|the logic is weak| think[Use a reasoning model]
+  think -->|still weak| tree[Compare several attempts]
+  class react accent
+```
 
-Without mastering these techniques, you're essentially building agents with flawed reasoning patterns. With them, you're creating AI systems that think clearly, act reliably, and deliver consistent value.
+Start from the failure. If you can't name what goes wrong, no technique will help you, because you won't be able to tell if it worked.
 
-### The Agent Revolution
+## 1. Chain of thought
 
-AI agents are moving from experimental novelty to business critical infrastructure. Companies are deploying agents for:
-- Customer support automation
-- Data analysis and reporting
-- Code review and generation
-- Market research and competitive intelligence
-- Content creation and editing workflows
+**The idea.** Ask the model to work through the steps before it answers.
 
-**The bottleneck isn't the technology—it's prompting expertise.** The difference between an agent that saves 2 hours per week and one that saves 20 hours per week is almost always in how it's prompted.
+**The evidence.** In [a 2022 paper](https://arxiv.org/abs/2205.11916), adding "Let's think step by step" raised the score on one set of math problems from 17.7% to 78.7%. On a harder set, it went from 10.4% to 40.7%. One sentence did that.
 
-Let's look at how each technique transforms AI from a simple Q&A tool into an intelligent agent.
+**What has changed.** Reasoning models now do this by themselves. OpenAI's [guide for its reasoning models](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says that asking them to think step by step is unnecessary, and that it can sometimes make the result worse.
 
+**What to do now.** With a reasoning model, leave the sentence out. Describe the goal and the limits, and spend your words on what a good answer looks like. With a small, fast model that doesn't reason, the old trick is still worth a test.
 
-## **1. Chain of Thought (CoT)**
+Be careful with one thing. The steps a model writes are not proof of how it reached the answer. Check the answer itself.
 
-### Without CoT:
-**Prompt:** "Should we launch our product in Q1 or Q2?"
+## 2. Few-shot
 
-**Response:** "Q2 would be better."
+**The idea.** Show the model some examples of the input and the output that you want.
 
-### With CoT:
-**Prompt:** "Should we launch our product in Q1 or Q2? Think through this step by step."
+**The evidence.** This is the subject of [the GPT-3 paper](https://arxiv.org/abs/2005.14165) from 2020. It showed that a large model can pick up a task from a few examples, with no further training.
 
-**Response:** 
-"Let me think through this systematically:
+**What to do now.** I would still use it for anything where the shape of the answer matters. Say you sort customer feedback:
 
-1. First, consider market conditions: Q1 typically has lower consumer spending post-holidays, while Q2 sees recovery and increased business budgets.
+```text
+Sort the feedback. Answer with one line: category | priority | team
 
-2. Next, look at competition: Our main competitor launches in March, so Q1 puts us in direct conflict, while Q2 gives us differentiation space.
+Feedback: I love the new layout.
+praise | low | product
 
-3. Then, assess internal readiness: Our development team needs 2 more months for testing, putting us at late February at earliest.
+Feedback: I tried to pay five times and it failed.
+bug | high | payments
 
-4. Finally, consider marketing timing: A Q2 launch allows us to build anticipation through Q1 campaigns.
+Feedback: The app closes when I upload a photo.
+```
 
-Given these factors, Q2 launch (specifically April) appears optimal—it avoids direct competition, aligns with our development timeline, and capitalizes on stronger market conditions."
+You could describe that format in a paragraph. Two examples do it better, and they also show what "high" means to you.
 
+Choose examples that are hard to decide. Three easy ones teach the model nothing. Also check that they agree with your written instructions, because the model has to guess when they don't.
 
-## **2. Few-Shot Prompting**
+If a program reads the answer, use your provider's structured output feature as well. Examples make the right format likely. They don't guarantee it.
 
-### Without Few-Shot:
-**Prompt:** "Analyze this customer feedback: 'The app crashes every time I try to upload photos.'"
+## 3. Tree of thought
 
-**Response:** "The customer is experiencing a technical issue with photo uploads."
+**The idea.** Let the model try several lines of thought, judge each one, and continue with the best.
 
-### With Few-Shot:
-**Prompt:** 
-"Analyze customer feedback and categorize it with priority and department. Here are examples:
+**The evidence.** [The 2023 paper](https://arxiv.org/abs/2305.10601) used a number puzzle called Game of 24. GPT-4 with chain of thought solved 4% of the puzzles. With tree of thought, it solved 74%.
 
-Example 1:
-Feedback: 'Love the new interface! So much easier to navigate.'
-Category: Positive | Priority: Low | Department: Product | Sentiment: Satisfied
+**The part that most lists leave out.** The tree was not a sentence in a prompt. It was a program that called the model many times and searched through the results. "Explore several approaches and pick the best" is a reasonable request, but it isn't what the paper measured.
 
-Example 2:
-Feedback: 'Cannot process payments. Tried 5 times. Losing sales!'
-Category: Critical Bug | Priority: High | Department: Engineering | Sentiment: Frustrated
+**What to do now.** Use it rarely. It costs many calls, and it only works when something can judge the attempts. Code is a good case: ask for three solutions, run the tests, and keep one that passes. For a question like "how do we reduce churn?", the model is judging its own opinions.
 
-Example 3:
-Feedback: 'Would be great to have dark mode option.'
-Category: Feature Request | Priority: Medium | Department: Product | Sentiment: Constructive
+## 4. ReAct
 
-Now analyze this:
-Feedback: 'The app crashes every time I try to upload photos.'"
+**The idea.** The model thinks, uses a tool, reads the result, and thinks again.
 
-**Response:**
-"Category: Critical Bug | Priority: High | Department: Engineering | Sentiment: Frustrated"
+**The evidence.** In [the 2022 paper](https://arxiv.org/abs/2210.03629), this beat systems that were trained for the task on two tests, by 34 and 10 percentage points. It had only one or two examples to learn from.
 
+```mermaid
+flowchart TD
+  accTitle: The loop inside an agent
+  goal[Goal] --> model[Model decides the next step]
+  model -->|calls| tool[Tool runs]
+  tool -->|result| model
+  model -->|finished| answer[Answer]
+  class model,tool accent
+```
 
-## **3. Tree of Thought (ToT)**
+**What has changed.** This is what we now call an agent. You no longer write the loop as a prompt, because the model providers support tool calls directly.
 
-### Without ToT:
-**Prompt:** "How should we reduce customer churn?"
+**What to do now.** Put your effort into the tools. Anthropic wrote that, on one of its own coding agents, the team [spent more time on the tools than on the prompt](https://www.anthropic.com/engineering/building-effective-agents). When the model kept making mistakes with relative file paths, they changed the tool to accept only absolute paths, and the mistakes stopped.
 
-**Response:** "Improve customer service and offer discounts to at-risk customers."
+That example is worth remembering. They didn't write "please be careful with paths". They made the mistake impossible.
 
-### With ToT:
-**Prompt:** "How should we reduce customer churn? Explore multiple strategic approaches, evaluate each path, and recommend the best solution."
+## What I would learn first
 
-**Response:**
-"Let me explore several strategic paths:
+If you are about to build your first agent, I would go in this order:
 
-**Path 1: Pricing Strategy**
-- Approach: Introduce flexible pricing tiers and loyalty discounts
-- Pros: Immediate impact, addresses price sensitivity
-- Cons: Reduces margins, may not solve root causes
-- Evaluation: Medium effectiveness (60% of churn is non-price related per our data)
+1. **Write down 20 real inputs and the answers you want.** Without them, every change to a prompt is a guess.
+2. **Try one plain prompt.** The same Anthropic article recommends the simplest solution that works, and says a single good call is often enough.
+3. **Add examples** if the format is wrong.
+4. **Add a tool** if facts are missing.
+5. **Build the loop last,** when one call can't do the job.
 
-**Path 2: Product Enhancement**
-- Approach: Address top 3 feature gaps vs competitors
-- Pros: Increases product value, creates differentiation
-- Cons: 4-6 month timeline, resource intensive
-- Evaluation: High long-term effectiveness but delayed impact
-
-**Path 3: Customer Success Program**
-- Approach: Proactive onboarding + quarterly business reviews
-- Pros: Builds relationships, identifies issues early
-- Cons: Requires team expansion, higher touch model
-- Evaluation: High effectiveness (data shows 80% retention with active CSM engagement)
-
-**Path 4: Data-Driven Intervention**
-- Approach: Predictive model identifies at-risk customers, triggers automated workflows
-- Pros: Scalable, early warning system, can be combined with other paths
-- Cons: Requires ML investment, 2-3 month setup
-- Evaluation: Very high effectiveness when combined with Path 3
-
-**Recommended Synthesis:**
-Combine Path 4 (predictive model) + Path 3 (targeted high-touch for at-risk accounts) + selective Path 2 (address top 1 feature gap). This hybrid approach gives immediate action capability while building toward systematic improvement."
-
-
-## **4. ReAct Prompting**
-
-### Without ReAct:
-**Prompt:** "What's the market size for electric vehicles in Europe?"
-
-**Response:** "Based on my training data from early 2025, the European EV market was valued at approximately €150-200 billion..."
-
-### With ReAct:
-**Prompt:** "What's the current market size for electric vehicles in Europe? Search for the latest data and provide an analysis."
-
-**Response:**
-"**Thought:** I need current 2025 data on European EV market size. Let me search for recent market reports.
-
-**Action:** Searching for "European electric vehicle market size 2025"
-
-**Observation:** Recent reports indicate the European EV market reached €247 billion in 2024 and is projected to grow 18% in 2025.
-
-**Thought:** This is helpful but I should verify with another source and get more granular data.
-
-**Action:** Searching for "Europe EV sales statistics 2025"
-
-**Observation:** Q1 2025 showed 2.1 million EV units sold across Europe, up 22% year-over-year. Germany, UK, and France represent 58% of sales.
-
-**Thought:** Now I can provide a comprehensive answer with current data.
-
-**Response:** 
-The European EV market is currently valued at approximately €247 billion (2024 figures) with projected 18% growth through 2025, potentially reaching €290+ billion. Q1 2025 data shows strong momentum with 2.1 million units sold, representing 22% year-over-year growth. The market is concentrated in three key countries—Germany, UK, and France—which together account for 58% of European sales. This indicates a robust and expanding market with significant geographic concentration."
-
-
-![Cursor PR Review](</blog/prompting_technique.gif>)
-
-
-## **Key Takeaways**
-
-**Use CoT when:** You need transparent reasoning, are solving complex problems, or want to verify the logic behind recommendations.
-
-**Use Few-Shot when:** You need consistent formatting, want specific output structures, or are training the AI on your organization's standards.
-
-**Use ToT when:** You're making strategic decisions, need to evaluate multiple approaches, or want comprehensive analysis of trade-offs.
-
-**Use ReAct when:** You need current information, must verify facts from multiple sources, or are conducting research that requires iterative investigation.
-
-
-*Pro tip: These techniques can be combined! For example, use Few-Shot to establish your desired format, then add Chain of Thought to ensure thorough reasoning within that format.*]]></content>
+Run your 20 inputs after each step. Keep the change if the results improve, and take it out if they don't.
+]]></content>
         <author>
             <name>Suraj Adsul</name>
             <email>surajadsul02@gmail.com</email>
@@ -1021,129 +989,91 @@ Machines can build the system. But they still need someone to remind them _why_ 
         <id>https://surajadsul.me/blog/using_salesforce_mcp_server</id>
         <link href="https://surajadsul.me/blog/using_salesforce_mcp_server"/>
         <updated>2025-03-04T00:00:00.000Z</updated>
-        <summary type="html"><![CDATA[Salesforce MCP Server is an MCP (Model Context Protocol) server implementation that allows you to query, modify, and manage your Salesforce objects and records using everyday language rather than complex SOQL queries or API calls]]></summary>
+        <summary type="html"><![CDATA[Ask an AI assistant about your Salesforce data in plain English. How to set it up in a sandbox, what to type, and why you should limit what it can change.]]></summary>
         <content type="html"><![CDATA[
+*Rewritten in December 2026. I now recommend the original project over my own copy. The reasons are below.*
 
+"Which open cases are high priority, and who are the contacts?" In Salesforce, that means a report, or a query in SOQL. With an MCP server, you type the question and your AI assistant writes the query.
 
-In today's fast-paced development environment, efficiently managing and interacting with Salesforce data is crucial. I'm excited to introduce **Salesforce MCP Server**, a powerful tool that bridges the gap between natural language processing and Salesforce development. This package enables developers to interact with Salesforce using natural language through Claude AI integration.
+MCP is a standard way to give an AI assistant tools. The Salesforce server offers tools to search for objects, read their fields, query records, and change data.
 
-## Getting Started
-Install the package and check out the [GitHub repository](https://github.com/surajadsul/mcp-server-salesforce) for detailed documentation and examples.
-
-This is originally developed by [tsmztech](https://github.com/tsmztech). I have just added support for Oauth and support for Cursor IDE with refined documentation.
-
-## What is Salesforce MCP Server?
-
-Salesforce MCP Server is an MCP (Model Context Protocol) server implementation that revolutionizes how developers interact with Salesforce. It allows you to query, modify, and manage your Salesforce objects and records using everyday language rather than complex SOQL queries or API calls.
-
-## Key Features
-
-### 1. Smart Object Management
-- Create and modify custom objects using natural language
-- Intuitive field management and relationship creation
-- Automatic handling of complex metadata operations
-
-### 2. Intelligent Search Capabilities
-- Find objects using partial name matches
-- Search across multiple objects simultaneously
-- SOSL integration for comprehensive search functionality
-
-### 3. Advanced Data Operations
-- Complex queries with relationship support
-- Flexible data manipulation (insert, update, delete, upsert)
-- Cross-object search capabilities
-
-### 4. Developer-Friendly Integration
-- Seamless integration with Cursor IDE and Claude Desktop
-- Multiple authentication methods support
-- Comprehensive error handling and feedback
-
-## Getting Started
-
-### Installation
-```bash
-npm install -g @surajadsul02/mcp-server-salesforce
+```mermaid
+flowchart TD
+  accTitle: What happens when you ask a question
+  you[You ask a question] --> ai[AI assistant]
+  ai -->|picks a tool| server[MCP server on your computer]
+  server -->|query or change| org[Salesforce sandbox]
+  org -->|records| server
+  server --> ai
+  class server,org accent
 ```
 
-### Authentication Options
+## Use the original project
 
-The package supports two authentication methods:
+The server was created by [tsmztech](https://github.com/tsmztech/mcp-server-salesforce). In March 2025 I published [a copy](https://github.com/surajadsul/mcp-server-salesforce) with a second way to sign in and a guide for Cursor.
 
-1. **Username/Password Authentication**
-   - Traditional username/password with security token
-   - Perfect for development and testing environments
+I haven't updated my copy since then. The original is still maintained, and it now has better ways to sign in than the one I added.
 
-2. **OAuth2 Authentication**
-   - Secure consumer key/secret authentication
-   - Ideal for production environments and enterprise applications
+I also need to correct something. The first version of this post said that my OAuth option was ideal for production. It isn't. It still needs your Salesforce username and password, so it removes very little risk.
 
-&nbsp;&nbsp;
+## Set it up
 
-### Cursor IDE Setup
-Configure the MCP server in Cursor IDE `.cursor/mcp.json`:
-Check MCP servers in Cursor settings whether it's acive or not.
-Then in Cursor composer ask it describe the `Account` object.
+You need Node.js 22 or later and a Salesforce **sandbox**. Don't start with your live data.
 
-Try restarting Cursor if it does not work initially.
+1. Install the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli).
+2. Sign in to your sandbox and give it a short name:
 
+```bash
+sf org login web --alias my-sandbox --instance-url https://test.salesforce.com
+```
+
+3. Add the server to `.cursor/mcp.json` in your project. Claude Desktop uses the same block in `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "salesforce": {
-      "command": "env",
-      "args": [
-        "SALESFORCE_USERNAME=your.email@example.com",
-        "SALESFORCE_PASSWORD=YourPassword",
-        "SALESFORCE_TOKEN=YourToken",
-        "npx",
-        "-y",
-        "@surajadsul02/mcp-server-salesforce"
-      ]
+      "command": "npx",
+      "args": ["-y", "@tsmztech/mcp-server-salesforce"],
+      "env": {
+        "SALESFORCE_CONNECTION_TYPE": "Salesforce_CLI",
+        "SALESFORCE_TARGET_ORG": "my-sandbox"
+      }
     }
   }
 }
 ```
 
-## Real-World Examples
+4. Restart the editor, and check that the server is listed as active.
 
-Let's look at some practical examples of how you can interact with Salesforce using natural language:
+This file has no password in it, because the CLI holds the sign-in. Keep the `SALESFORCE_TARGET_ORG` line. Without it, the server follows the CLI's default org, and that can change without you noticing.
 
-&nbsp;
-### 1. Object Discovery
-`
-"Find all objects related to customer service"
-`
+## Start with questions that only read
 
-This simple command will search through your org and find all objects related to customer service, including standard and custom objects.
+These are safe, and they teach you what the assistant knows about your org:
 
-&nbsp;
-### 2. Schema Analysis
-`
-"What fields are available in the Account object?"
-`
+- "Find all objects related to customer service."
+- "What fields does the Account object have? Which ones are required?"
+- "Show high-priority cases from this month with their contacts. Limit it to 20."
 
-Get a comprehensive list of fields, their types, and relationships for any object.
+Ask it to show the query that it used. Plain English is loose, and SOQL is not. "This month" may mean cases that were created this month, or closed, or changed. The query tells you which one you got.
 
-&nbsp;
-### 3. Complex Queries
-`
-"Show me high-priority Cases with their related Contacts created this month"
-`
+## Be careful with changes
 
-Execute complex SOQL queries without writing a single line of code.
+The server can also create, update and delete records, and it can change objects and fields. The code I published sends a delete to Salesforce as soon as the assistant calls the tool. It doesn't ask "are you sure?".
 
-&nbsp;
-### 4. Data Manipulation
-`
-"Create a Customer Feedback object with Rating and Comments fields"
-`
+So the protection has to come from somewhere else:
 
-Perform metadata operations using simple English instructions.
+- **Use a Salesforce user with few permissions.** This is the most important one. If the user can't delete, neither can the assistant. For questions, a read-only user is enough.
+- **Keep approval on in your editor.** Read each change before you allow it, and don't turn on automatic approval for this server.
+- **Ask for the list first.** "Show me the records you would update" costs one more message.
+- **Remember where the data goes.** The records in an answer are sent to the company that runs your AI model. Check that your company allows it for customer data.
 
+## When is it useful?
 
+I would use it to explore an org I don't know, to draft a SOQL query, or to answer a question once.
 
-
+I wouldn't use it for a report that people rely on. The assistant can write a slightly different query each time. When a question matters every week, take the query it wrote, check it, and save it as a real report.
 ]]></content>
         <author>
             <name>Suraj Adsul</name>

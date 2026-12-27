@@ -1,128 +1,90 @@
 ---
 title: "Using Salesforce MCP Server: Natural Language Interface for Salesforce"
 date: '2025-03-04'
-description: "Salesforce MCP Server is an MCP (Model Context Protocol) server implementation that allows you to query, modify, and manage your Salesforce objects and records using everyday language rather than complex SOQL queries or API calls"
-tags: ['cursor', 'ai', 'harvest', 'timesheet', 'git', 'development']
+description: "Ask an AI assistant about your Salesforce data in plain English. How to set it up in a sandbox, what to type, and why you should limit what it can change."
+tags: ['salesforce', 'mcp', 'ai', 'cursor', 'claude']
 ---
 
+*Rewritten in December 2026. I now recommend the original project over my own copy. The reasons are below.*
 
+"Which open cases are high priority, and who are the contacts?" In Salesforce, that means a report, or a query in SOQL. With an MCP server, you type the question and your AI assistant writes the query.
 
-In today's fast-paced development environment, efficiently managing and interacting with Salesforce data is crucial. I'm excited to introduce **Salesforce MCP Server**, a powerful tool that bridges the gap between natural language processing and Salesforce development. This package enables developers to interact with Salesforce using natural language through Claude AI integration.
+MCP is a standard way to give an AI assistant tools. The Salesforce server offers tools to search for objects, read their fields, query records, and change data.
 
-## Getting Started
-Install the package and check out the [GitHub repository](https://github.com/surajadsul/mcp-server-salesforce) for detailed documentation and examples.
-
-This is originally developed by [tsmztech](https://github.com/tsmztech). I have just added support for Oauth and support for Cursor IDE with refined documentation.
-
-## What is Salesforce MCP Server?
-
-Salesforce MCP Server is an MCP (Model Context Protocol) server implementation that revolutionizes how developers interact with Salesforce. It allows you to query, modify, and manage your Salesforce objects and records using everyday language rather than complex SOQL queries or API calls.
-
-## Key Features
-
-### 1. Smart Object Management
-- Create and modify custom objects using natural language
-- Intuitive field management and relationship creation
-- Automatic handling of complex metadata operations
-
-### 2. Intelligent Search Capabilities
-- Find objects using partial name matches
-- Search across multiple objects simultaneously
-- SOSL integration for comprehensive search functionality
-
-### 3. Advanced Data Operations
-- Complex queries with relationship support
-- Flexible data manipulation (insert, update, delete, upsert)
-- Cross-object search capabilities
-
-### 4. Developer-Friendly Integration
-- Seamless integration with Cursor IDE and Claude Desktop
-- Multiple authentication methods support
-- Comprehensive error handling and feedback
-
-## Getting Started
-
-### Installation
-```bash
-npm install -g @surajadsul02/mcp-server-salesforce
+```mermaid
+flowchart TD
+  accTitle: What happens when you ask a question
+  you[You ask a question] --> ai[AI assistant]
+  ai -->|picks a tool| server[MCP server on your computer]
+  server -->|query or change| org[Salesforce sandbox]
+  org -->|records| server
+  server --> ai
+  class server,org accent
 ```
 
-### Authentication Options
+## Use the original project
 
-The package supports two authentication methods:
+The server was created by [tsmztech](https://github.com/tsmztech/mcp-server-salesforce). In March 2025 I published [a copy](https://github.com/surajadsul/mcp-server-salesforce) with a second way to sign in and a guide for Cursor.
 
-1. **Username/Password Authentication**
-   - Traditional username/password with security token
-   - Perfect for development and testing environments
+I haven't updated my copy since then. The original is still maintained, and it now has better ways to sign in than the one I added.
 
-2. **OAuth2 Authentication**
-   - Secure consumer key/secret authentication
-   - Ideal for production environments and enterprise applications
+I also need to correct something. The first version of this post said that my OAuth option was ideal for production. It isn't. It still needs your Salesforce username and password, so it removes very little risk.
 
-&nbsp;&nbsp;
+## Set it up
 
-### Cursor IDE Setup
-Configure the MCP server in Cursor IDE `.cursor/mcp.json`:
-Check MCP servers in Cursor settings whether it's acive or not.
-Then in Cursor composer ask it describe the `Account` object.
+You need Node.js 22 or later and a Salesforce **sandbox**. Don't start with your live data.
 
-Try restarting Cursor if it does not work initially.
+1. Install the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli).
+2. Sign in to your sandbox and give it a short name:
 
+```bash
+sf org login web --alias my-sandbox --instance-url https://test.salesforce.com
+```
+
+3. Add the server to `.cursor/mcp.json` in your project. Claude Desktop uses the same block in `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "salesforce": {
-      "command": "env",
-      "args": [
-        "SALESFORCE_USERNAME=your.email@example.com",
-        "SALESFORCE_PASSWORD=YourPassword",
-        "SALESFORCE_TOKEN=YourToken",
-        "npx",
-        "-y",
-        "@surajadsul02/mcp-server-salesforce"
-      ]
+      "command": "npx",
+      "args": ["-y", "@tsmztech/mcp-server-salesforce"],
+      "env": {
+        "SALESFORCE_CONNECTION_TYPE": "Salesforce_CLI",
+        "SALESFORCE_TARGET_ORG": "my-sandbox"
+      }
     }
   }
 }
 ```
 
-## Real-World Examples
+4. Restart the editor, and check that the server is listed as active.
 
-Let's look at some practical examples of how you can interact with Salesforce using natural language:
+This file has no password in it, because the CLI holds the sign-in. Keep the `SALESFORCE_TARGET_ORG` line. Without it, the server follows the CLI's default org, and that can change without you noticing.
 
-&nbsp;
-### 1. Object Discovery
-`
-"Find all objects related to customer service"
-`
+## Start with questions that only read
 
-This simple command will search through your org and find all objects related to customer service, including standard and custom objects.
+These are safe, and they teach you what the assistant knows about your org:
 
-&nbsp;
-### 2. Schema Analysis
-`
-"What fields are available in the Account object?"
-`
+- "Find all objects related to customer service."
+- "What fields does the Account object have? Which ones are required?"
+- "Show high-priority cases from this month with their contacts. Limit it to 20."
 
-Get a comprehensive list of fields, their types, and relationships for any object.
+Ask it to show the query that it used. Plain English is loose, and SOQL is not. "This month" may mean cases that were created this month, or closed, or changed. The query tells you which one you got.
 
-&nbsp;
-### 3. Complex Queries
-`
-"Show me high-priority Cases with their related Contacts created this month"
-`
+## Be careful with changes
 
-Execute complex SOQL queries without writing a single line of code.
+The server can also create, update and delete records, and it can change objects and fields. The code I published sends a delete to Salesforce as soon as the assistant calls the tool. It doesn't ask "are you sure?".
 
-&nbsp;
-### 4. Data Manipulation
-`
-"Create a Customer Feedback object with Rating and Comments fields"
-`
+So the protection has to come from somewhere else:
 
-Perform metadata operations using simple English instructions.
+- **Use a Salesforce user with few permissions.** This is the most important one. If the user can't delete, neither can the assistant. For questions, a read-only user is enough.
+- **Keep approval on in your editor.** Read each change before you allow it, and don't turn on automatic approval for this server.
+- **Ask for the list first.** "Show me the records you would update" costs one more message.
+- **Remember where the data goes.** The records in an answer are sent to the company that runs your AI model. Check that your company allows it for customer data.
 
+## When is it useful?
 
+I would use it to explore an org I don't know, to draft a SOQL query, or to answer a question once.
 
-
+I wouldn't use it for a report that people rely on. The assistant can write a slightly different query each time. When a question matters every week, take the query it wrote, check it, and save it as a real report.

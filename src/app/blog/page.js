@@ -1,13 +1,23 @@
 import { getAllMarkdownFiles } from '@/utils/markdown';
 import Link from 'next/link';
 import path from 'path';
-import BlogPagination from './BlogPagination';
+
+// Post dates have no time, so they are read as UTC and must be shown as UTC.
+const formatDay = (date) =>
+  new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export default function Blog() {
   // This runs on the server
   const allArticles = getAllMarkdownFiles(path.join(process.cwd(), 'content/blog'))
     .sort((a, b) => new Date(b.date) - new Date(a.date));
-  
+
+  // A Map keeps the years in the order they are added, newest first.
+  const years = new Map();
+  for (const article of allArticles) {
+    const year = new Date(article.date).getUTCFullYear();
+    years.set(year, [...(years.get(year) ?? []), article]);
+  }
+
   return (
     <div className="sm:px-8 mt-16 sm:mt-18">
       <div className="mx-auto max-w-7xl lg:px-8">
@@ -23,7 +33,40 @@ export default function Blog() {
             </header>
 
             <div className="mt-16 sm:mt-20">
-              <BlogPagination articles={allArticles} articlesPerPage={5} />
+              {[...years].map(([year, articles]) => (
+                <section
+                  key={year}
+                  aria-labelledby={`year-${year}`}
+                  className="mt-12 first:mt-0 md:grid md:grid-cols-[6rem_1fr]"
+                >
+                  <h2
+                    id={`year-${year}`}
+                    className="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100 md:mb-0 md:py-3"
+                  >
+                    {year}
+                  </h2>
+                  <ul className="divide-y divide-zinc-100 dark:divide-zinc-700/40">
+                    {articles.map((article) => (
+                      <li key={article.slug}>
+                        <Link
+                          href={`/blog/${article.slug}`}
+                          className="group flex items-baseline gap-4 py-3 sm:gap-6"
+                        >
+                          <time
+                            dateTime={article.date}
+                            className="w-14 flex-none text-sm tabular-nums text-zinc-500 dark:text-zinc-400"
+                          >
+                            {formatDay(article.date)}
+                          </time>
+                          <span className="text-base font-medium text-zinc-800 transition-colors group-hover:text-teal-500 dark:text-zinc-100 dark:group-hover:text-teal-400">
+                            {article.title}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           </div>
         </div>

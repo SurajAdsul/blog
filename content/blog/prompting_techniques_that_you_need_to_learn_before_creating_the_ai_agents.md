@@ -1,173 +1,108 @@
 ---
 title: "Prompting Techniques that you need to learn before creating the AI agents"
 date: "2025-12-27"
-description: "Before diving into examples, understand this: prompting techniques are the building blocks of effective AI agents. The difference between an agent that saves 2 hours per week and one that saves 20 hours per week is almost always in how it's prompted."
-tags: ["AI", "engineering", "development"]
+description: "Chain of thought, few-shot, tree of thought and ReAct: what each paper measured, what has changed since, and which ones still deserve your time."
+tags: ["AI", "engineering", "development", "ai-agents"]
 ---
 
+*Rewritten in December 2026, with the papers' own numbers in place of made-up examples.*
 
-Before diving into examples, understand this: **prompting techniques are the building blocks of effective AI agents**. Whether you're building automated workflows, customer service bots, or research assistants, the quality of your agent's performance directly depends on how well you structure its reasoning process.
+Most lists of prompting techniques name the same four: chain of thought, few-shot, tree of thought, and ReAct. They come from papers published between 2020 and 2023. The models have changed since then, and so has the advice.
 
+Here is what each one is, what it was shown to do, and what I would do with it now.
 
-## **Why This Matters: The Foundation of Effective AI Agents**
+## Which one do you need?
 
-Think of it this way:
-- **Basic prompts** = Simple tools that answer questions
-- **Advanced prompting techniques** = The cognitive architecture that makes agents reliable, accurate, and trustworthy
-- **Well-designed agents** = Combinations of these techniques working together systematically
+```mermaid
+flowchart TD
+  accTitle: Choosing a technique
+  start[What goes wrong?] -->|the format varies| few[Few-shot: show examples]
+  start -->|facts are missing| react[ReAct: give it tools]
+  start -->|the logic is weak| think[Use a reasoning model]
+  think -->|still weak| tree[Compare several attempts]
+  class react accent
+```
 
-Without mastering these techniques, you're essentially building agents with flawed reasoning patterns. With them, you're creating AI systems that think clearly, act reliably, and deliver consistent value.
+Start from the failure. If you can't name what goes wrong, no technique will help you, because you won't be able to tell if it worked.
 
-### The Agent Revolution
+## 1. Chain of thought
 
-AI agents are moving from experimental novelty to business critical infrastructure. Companies are deploying agents for:
-- Customer support automation
-- Data analysis and reporting
-- Code review and generation
-- Market research and competitive intelligence
-- Content creation and editing workflows
+**The idea.** Ask the model to work through the steps before it answers.
 
-**The bottleneck isn't the technology—it's prompting expertise.** The difference between an agent that saves 2 hours per week and one that saves 20 hours per week is almost always in how it's prompted.
+**The evidence.** In [a 2022 paper](https://arxiv.org/abs/2205.11916), adding "Let's think step by step" raised the score on one set of math problems from 17.7% to 78.7%. On a harder set, it went from 10.4% to 40.7%. One sentence did that.
 
-Let's look at how each technique transforms AI from a simple Q&A tool into an intelligent agent.
+**What has changed.** Reasoning models now do this by themselves. OpenAI's [guide for its reasoning models](https://developers.openai.com/api/docs/guides/reasoning-best-practices) says that asking them to think step by step is unnecessary, and that it can sometimes make the result worse.
 
+**What to do now.** With a reasoning model, leave the sentence out. Describe the goal and the limits, and spend your words on what a good answer looks like. With a small, fast model that doesn't reason, the old trick is still worth a test.
 
-## **1. Chain of Thought (CoT)**
+Be careful with one thing. The steps a model writes are not proof of how it reached the answer. Check the answer itself.
 
-### Without CoT:
-**Prompt:** "Should we launch our product in Q1 or Q2?"
+## 2. Few-shot
 
-**Response:** "Q2 would be better."
+**The idea.** Show the model some examples of the input and the output that you want.
 
-### With CoT:
-**Prompt:** "Should we launch our product in Q1 or Q2? Think through this step by step."
+**The evidence.** This is the subject of [the GPT-3 paper](https://arxiv.org/abs/2005.14165) from 2020. It showed that a large model can pick up a task from a few examples, with no further training.
 
-**Response:** 
-"Let me think through this systematically:
+**What to do now.** I would still use it for anything where the shape of the answer matters. Say you sort customer feedback:
 
-1. First, consider market conditions: Q1 typically has lower consumer spending post-holidays, while Q2 sees recovery and increased business budgets.
+```text
+Sort the feedback. Answer with one line: category | priority | team
 
-2. Next, look at competition: Our main competitor launches in March, so Q1 puts us in direct conflict, while Q2 gives us differentiation space.
+Feedback: I love the new layout.
+praise | low | product
 
-3. Then, assess internal readiness: Our development team needs 2 more months for testing, putting us at late February at earliest.
+Feedback: I tried to pay five times and it failed.
+bug | high | payments
 
-4. Finally, consider marketing timing: A Q2 launch allows us to build anticipation through Q1 campaigns.
+Feedback: The app closes when I upload a photo.
+```
 
-Given these factors, Q2 launch (specifically April) appears optimal—it avoids direct competition, aligns with our development timeline, and capitalizes on stronger market conditions."
+You could describe that format in a paragraph. Two examples do it better, and they also show what "high" means to you.
 
+Choose examples that are hard to decide. Three easy ones teach the model nothing. Also check that they agree with your written instructions, because the model has to guess when they don't.
 
-## **2. Few-Shot Prompting**
+If a program reads the answer, use your provider's structured output feature as well. Examples make the right format likely. They don't guarantee it.
 
-### Without Few-Shot:
-**Prompt:** "Analyze this customer feedback: 'The app crashes every time I try to upload photos.'"
+## 3. Tree of thought
 
-**Response:** "The customer is experiencing a technical issue with photo uploads."
+**The idea.** Let the model try several lines of thought, judge each one, and continue with the best.
 
-### With Few-Shot:
-**Prompt:** 
-"Analyze customer feedback and categorize it with priority and department. Here are examples:
+**The evidence.** [The 2023 paper](https://arxiv.org/abs/2305.10601) used a number puzzle called Game of 24. GPT-4 with chain of thought solved 4% of the puzzles. With tree of thought, it solved 74%.
 
-Example 1:
-Feedback: 'Love the new interface! So much easier to navigate.'
-Category: Positive | Priority: Low | Department: Product | Sentiment: Satisfied
+**The part that most lists leave out.** The tree was not a sentence in a prompt. It was a program that called the model many times and searched through the results. "Explore several approaches and pick the best" is a reasonable request, but it isn't what the paper measured.
 
-Example 2:
-Feedback: 'Cannot process payments. Tried 5 times. Losing sales!'
-Category: Critical Bug | Priority: High | Department: Engineering | Sentiment: Frustrated
+**What to do now.** Use it rarely. It costs many calls, and it only works when something can judge the attempts. Code is a good case: ask for three solutions, run the tests, and keep one that passes. For a question like "how do we reduce churn?", the model is judging its own opinions.
 
-Example 3:
-Feedback: 'Would be great to have dark mode option.'
-Category: Feature Request | Priority: Medium | Department: Product | Sentiment: Constructive
+## 4. ReAct
 
-Now analyze this:
-Feedback: 'The app crashes every time I try to upload photos.'"
+**The idea.** The model thinks, uses a tool, reads the result, and thinks again.
 
-**Response:**
-"Category: Critical Bug | Priority: High | Department: Engineering | Sentiment: Frustrated"
+**The evidence.** In [the 2022 paper](https://arxiv.org/abs/2210.03629), this beat systems that were trained for the task on two tests, by 34 and 10 percentage points. It had only one or two examples to learn from.
 
+```mermaid
+flowchart TD
+  accTitle: The loop inside an agent
+  goal[Goal] --> model[Model decides the next step]
+  model -->|calls| tool[Tool runs]
+  tool -->|result| model
+  model -->|finished| answer[Answer]
+  class model,tool accent
+```
 
-## **3. Tree of Thought (ToT)**
+**What has changed.** This is what we now call an agent. You no longer write the loop as a prompt, because the model providers support tool calls directly.
 
-### Without ToT:
-**Prompt:** "How should we reduce customer churn?"
+**What to do now.** Put your effort into the tools. Anthropic wrote that, on one of its own coding agents, the team [spent more time on the tools than on the prompt](https://www.anthropic.com/engineering/building-effective-agents). When the model kept making mistakes with relative file paths, they changed the tool to accept only absolute paths, and the mistakes stopped.
 
-**Response:** "Improve customer service and offer discounts to at-risk customers."
+That example is worth remembering. They didn't write "please be careful with paths". They made the mistake impossible.
 
-### With ToT:
-**Prompt:** "How should we reduce customer churn? Explore multiple strategic approaches, evaluate each path, and recommend the best solution."
+## What I would learn first
 
-**Response:**
-"Let me explore several strategic paths:
+If you are about to build your first agent, I would go in this order:
 
-**Path 1: Pricing Strategy**
-- Approach: Introduce flexible pricing tiers and loyalty discounts
-- Pros: Immediate impact, addresses price sensitivity
-- Cons: Reduces margins, may not solve root causes
-- Evaluation: Medium effectiveness (60% of churn is non-price related per our data)
+1. **Write down 20 real inputs and the answers you want.** Without them, every change to a prompt is a guess.
+2. **Try one plain prompt.** The same Anthropic article recommends the simplest solution that works, and says a single good call is often enough.
+3. **Add examples** if the format is wrong.
+4. **Add a tool** if facts are missing.
+5. **Build the loop last,** when one call can't do the job.
 
-**Path 2: Product Enhancement**
-- Approach: Address top 3 feature gaps vs competitors
-- Pros: Increases product value, creates differentiation
-- Cons: 4-6 month timeline, resource intensive
-- Evaluation: High long-term effectiveness but delayed impact
-
-**Path 3: Customer Success Program**
-- Approach: Proactive onboarding + quarterly business reviews
-- Pros: Builds relationships, identifies issues early
-- Cons: Requires team expansion, higher touch model
-- Evaluation: High effectiveness (data shows 80% retention with active CSM engagement)
-
-**Path 4: Data-Driven Intervention**
-- Approach: Predictive model identifies at-risk customers, triggers automated workflows
-- Pros: Scalable, early warning system, can be combined with other paths
-- Cons: Requires ML investment, 2-3 month setup
-- Evaluation: Very high effectiveness when combined with Path 3
-
-**Recommended Synthesis:**
-Combine Path 4 (predictive model) + Path 3 (targeted high-touch for at-risk accounts) + selective Path 2 (address top 1 feature gap). This hybrid approach gives immediate action capability while building toward systematic improvement."
-
-
-## **4. ReAct Prompting**
-
-### Without ReAct:
-**Prompt:** "What's the market size for electric vehicles in Europe?"
-
-**Response:** "Based on my training data from early 2025, the European EV market was valued at approximately €150-200 billion..."
-
-### With ReAct:
-**Prompt:** "What's the current market size for electric vehicles in Europe? Search for the latest data and provide an analysis."
-
-**Response:**
-"**Thought:** I need current 2025 data on European EV market size. Let me search for recent market reports.
-
-**Action:** Searching for "European electric vehicle market size 2025"
-
-**Observation:** Recent reports indicate the European EV market reached €247 billion in 2024 and is projected to grow 18% in 2025.
-
-**Thought:** This is helpful but I should verify with another source and get more granular data.
-
-**Action:** Searching for "Europe EV sales statistics 2025"
-
-**Observation:** Q1 2025 showed 2.1 million EV units sold across Europe, up 22% year-over-year. Germany, UK, and France represent 58% of sales.
-
-**Thought:** Now I can provide a comprehensive answer with current data.
-
-**Response:** 
-The European EV market is currently valued at approximately €247 billion (2024 figures) with projected 18% growth through 2025, potentially reaching €290+ billion. Q1 2025 data shows strong momentum with 2.1 million units sold, representing 22% year-over-year growth. The market is concentrated in three key countries—Germany, UK, and France—which together account for 58% of European sales. This indicates a robust and expanding market with significant geographic concentration."
-
-
-![Cursor PR Review](</blog/prompting_technique.gif>)
-
-
-## **Key Takeaways**
-
-**Use CoT when:** You need transparent reasoning, are solving complex problems, or want to verify the logic behind recommendations.
-
-**Use Few-Shot when:** You need consistent formatting, want specific output structures, or are training the AI on your organization's standards.
-
-**Use ToT when:** You're making strategic decisions, need to evaluate multiple approaches, or want comprehensive analysis of trade-offs.
-
-**Use ReAct when:** You need current information, must verify facts from multiple sources, or are conducting research that requires iterative investigation.
-
-
-*Pro tip: These techniques can be combined! For example, use Few-Shot to establish your desired format, then add Chain of Thought to ensure thorough reasoning within that format.*
+Run your 20 inputs after each step. Keep the change if the results improve, and take it out if they don't.
