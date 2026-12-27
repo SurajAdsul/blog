@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import ClientMarkdownContent from '@/components/ClientMarkdownContent';
+import { renderDiagrams } from '@/utils/diagrams';
 
 export function getMarkdownContent(filePath) {
   // Read the markdown file
@@ -16,9 +17,10 @@ export function getMarkdownContent(filePath) {
   };
 }
 
-// Component for rendering markdown with syntax highlighting
-export function MarkdownContent({ content }) {
-  return <ClientMarkdownContent content={content} />;
+// Component for rendering markdown with syntax highlighting and mermaid diagrams
+export async function MarkdownContent({ content }) {
+  const diagrams = await renderDiagrams(content);
+  return <ClientMarkdownContent content={content} diagrams={diagrams} />;
 }
 
 export function getAllMarkdownFiles(directory) {

@@ -98,6 +98,13 @@
   padding-left: 1.625rem;
 }
 
+.prose ol {
+  list-style-type: decimal;
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  padding-left: 1.625rem;
+}
+
 .prose li {
   margin-top: 0.5rem;
   margin-bottom: 0.5rem;
@@ -191,4 +198,58 @@
 
 :is(.dark .markdown-content a:hover) {
   color: rgb(94 234 212); /* dark:text-teal-300 */
-} 
+}
+
+/* Diagrams. Dark in both themes, like the code blocks. Mark a box with "class name accent" in the
+   mermaid source to give it the orange border. */
+.markdown-content .diagram {
+  --mermaid-fontFamily: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --mermaid-background: #1e1e1e;
+  --mermaid-mainBkg: #181818;
+  --mermaid-nodeBorder: #3a3a3a;
+  --mermaid-nodeTextColor: #f4f4f5;
+  --mermaid-lineColor: #a1a1aa;
+  --mermaid-flowchartEdgeLabelBackground: #1e1e1e;
+  --mermaid-flowchartEdgeLabelColor: #a1a1aa;
+  margin: 2rem 0;
+  padding: 1.5rem 1rem;
+  overflow-x: auto;
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 0.75rem;
+}
+
+.markdown-content .diagram svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.markdown-content .diagram .node rect {
+  rx: 8px;
+}
+
+.markdown-content .diagram .node.accent rect {
+  stroke: #f9804b;
+  stroke-width: 1.75px;
+}
+
+/* The label breaks its line only where its letters are. */
+.markdown-content .diagram .edgeLabel rect {
+  fill: none;
+  stroke: none;
+}
+
+.markdown-content .diagram .edgeLabel text {
+  font-size: 14px;
+  stroke: #1e1e1e;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* A wide diagram scrolls sideways on a phone, so its words stay readable. */
+@media (max-width: 639px) {
+  .markdown-content .diagram svg {
+    width: var(--diagram-width);
+  }
+}

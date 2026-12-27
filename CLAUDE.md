@@ -56,6 +56,8 @@ App Router in `src/app/`. Dynamic routes use `generateStaticParams()` to pre-bui
 
 Markdown is rendered client-side via `react-markdown` in `src/components/ClientMarkdownContent.js` (marked `'use client'`). Code blocks use `react-syntax-highlighter` with Prism/Dracula theme. The `CodeBlock.js` component is dynamically imported to avoid SSR issues with syntax highlighting. Custom markdown styles are in `src/styles/markdown.css`.
 
+A ` ```mermaid ` block becomes a diagram. `src/utils/diagrams.js` draws it to SVG at build time, so no Mermaid code reaches the browser, and a mistake in the source fails the build. Give a box the orange border with `class <id> accent`.
+
 ### Dark Mode
 
 Implemented via localStorage + Tailwind `dark:` utilities. A script in `src/app/layout.js` applies the theme before hydration to prevent flash. The `Navbar.js` toggle writes to localStorage.
